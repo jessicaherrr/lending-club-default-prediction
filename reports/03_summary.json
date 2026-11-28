@@ -1,0 +1,38 @@
+{
+  "loans": 337996,
+  "years": "2007-2014",
+  "default_rate": 0.13157552160380595,
+  "correlation_with_default": {
+    "int_rate": 0.171,
+    "fico_range_low": -0.117,
+    "annual_inc": -0.097,
+    "dti": 0.071,
+    "inq_last_6mths": 0.062,
+    "revol_util": 0.051,
+    "revol_bal": -0.034,
+    "total_acc": -0.032,
+    "loan_amnt": -0.02,
+    "emp_length_years": -0.018,
+    "pub_rec": 0.018,
+    "pub_rec_bankruptcies": 0.016,
+    "delinq_2yrs": 0.011,
+    "mths_since_last_delinq": -0.01,
+    "open_acc": 0.003
+  },
+  "files_written": [
+    "reports/figures/03_target_balance.png",
+    "reports/figures/03_default_rate_by_year.png",
+    "reports/figures/03_default_rate_by_grade.png",
+    "reports/figures/03_default_rate_by_purpose.png",
+    "reports/figures/03_boxplots_by_class.png",
+    "reports/figures/03_correlation_heatmap.png",
+    "reports/03_default_rate_by_issue_year.csv",
+    "reports/03_default_rate_by_grade.csv",
+    "reports/03_default_rate_by_purpose.csv",
+    "reports/03_default_rate_by_home_ownership.csv",
+    "reports/03_default_rate_by_verification_status.csv",
+    "reports/03_stats_by_class.csv",
+    "reports/03_correlations.csv",
+    "reports/03_summary.json"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "raw_file_mb": 1597.532091140747,
+  "columns_in_file": 151,
+  "columns_kept": 71,
+  "eval_only_columns": 7,
+  "footer_rows_removed": 33,
+  "footer_patterns": {
+    "Total amount funded in policy code N: N": 32,
+    "Loans that do not meet the credit policy": 1
+  },
+  "loans": 2260668,
+  "loans_per_period": {
+    "train": 230716,
+    "valid": 235629,
+    "test": 421095,
+    "later": 1373228
+  },
+  "duplicate_ids": 0,
+  "duplicate_rows": 0,
+  "memory_mb": 560.6278467178345,
+  "default_memory_mb": 2445.7410020828247,
+  "checks_passed": [
+    "every raw column has exactly one audit decision",
+    "no post-issue column is marked as a feature",
+    "footer rows removed; every remaining id is numeric",
+    "loan ids are unique"
+  ],
+  "files_written": [
+    "reports/leakage_audit.csv",
+    "reports/data_quality_report.csv",
+    "data/processed/01_loans.parquet",
+    "reports/01_summary.json"
+  ]
+}

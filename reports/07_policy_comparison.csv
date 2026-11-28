@@ -1,0 +1,5 @@
+policy,approval_rate,approved_loans,default_rate_approved,defaults_avoided,good_loans_declined,total_profit,profit_per_approved_loan,profit_vs_approve_all
+approve all,1.0,283026,0.1489,0,0,230269431.6504,813.5982,0.0
+reject grades F-G,0.9943,281420,0.1473,690,916,230780221.3226,820.0562,510789.6722
+"LC sub-grade, same approval rate as model",1.0,283025,0.1489,1,0,230271088.9805,813.6069,1657.3301
+model: approve if PD < 1.000,1.0,283025,0.1489,0,1,230266580.1807,813.591,-2851.4697

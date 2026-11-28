@@ -1,0 +1,14 @@
+# Core (everything the step scripts and the notebook need)
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.6      # FrozenEstimator for calibration
+pyarrow>=14.0          # Parquet files in data/processed
+pyyaml>=6.0
+matplotlib>=3.9
+joblib>=1.3
+
+# Optional: adds an XGBoost model to step 05 when installed
+# xgboost>=2.0
+
+# Tests
+pytest>=8.0

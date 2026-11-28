@@ -1,0 +1,152 @@
+column,group,decision,known_at_application,reason,kept_in_processed_file
+loan_amnt,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+emp_length,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+home_ownership,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+annual_inc,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+verification_status,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+purpose,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+dti,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+delinq_2yrs,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+earliest_cr_line,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+fico_range_low,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+fico_range_high,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+inq_last_6mths,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+mths_since_last_delinq,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+mths_since_last_record,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+open_acc,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+pub_rec,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+revol_bal,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+revol_util,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+total_acc,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+pub_rec_bankruptcies,application_features,feature,True,Supplied by the borrower or pulled from the credit bureau at application,True
+loan_status,target,target,False,Final loan outcome; mapped to default = 1 / 0 in step 02,True
+id,keys_and_filters,key,True,id checks duplicates; issue_d drives the time split; term keeps 36-month loans,True
+issue_d,keys_and_filters,key,True,id checks duplicates; issue_d drives the time split; term keeps 36-month loans,True
+term,keys_and_filters,key,True,id checks duplicates; issue_d drives the time split; term keeps 36-month loans,True
+int_rate,lending_club_pricing,benchmark,True,Output of Lending Club's own risk model. Using it as a feature would mostly copy LC's score; kept to compare our model against LC's grades,True
+grade,lending_club_pricing,benchmark,True,Output of Lending Club's own risk model. Using it as a feature would mostly copy LC's score; kept to compare our model against LC's grades,True
+sub_grade,lending_club_pricing,benchmark,True,Output of Lending Club's own risk model. Using it as a feature would mostly copy LC's score; kept to compare our model against LC's grades,True
+installment,lending_club_payment,drop,True,Monthly payment computed from int_rate (LC's pricing); not needed,False
+funded_amnt,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+total_pymnt,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+total_rec_prncp,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+total_rec_int,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+total_rec_late_fee,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+recoveries,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+collection_recovery_fee,realized_cash_flows,eval_only,False,Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature; kept only to measure realized profit of an approval policy,True
+out_prncp,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+out_prncp_inv,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+total_pymnt_inv,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+last_pymnt_d,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+last_pymnt_amnt,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+next_pymnt_d,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+pymnt_plan,repayment_status,drop,False,"LEAKAGE: balances, payments and dates recorded while the loan was being repaid",False
+last_credit_pull_d,post_issue_credit_pull,drop,False,LEAKAGE: credit report pulled again after issue (falls sharply before default),False
+last_fico_range_high,post_issue_credit_pull,drop,False,LEAKAGE: credit report pulled again after issue (falls sharply before default),False
+last_fico_range_low,post_issue_credit_pull,drop,False,LEAKAGE: credit report pulled again after issue (falls sharply before default),False
+hardship_flag,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_type,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_reason,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_status,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+deferral_term,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_amount,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_start_date,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_end_date,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+payment_plan_start_date,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_length,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_dpd,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_loan_status,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+orig_projected_additional_accrued_interest,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_payoff_balance_amount,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+hardship_last_payment_amount,hardship_program,drop,False,LEAKAGE: hardship plans are offered only to borrowers already in trouble,False
+debt_settlement_flag,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+debt_settlement_flag_date,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+settlement_status,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+settlement_date,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+settlement_amount,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+settlement_percentage,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+settlement_term,debt_settlement,drop,False,LEAKAGE: settlement is negotiated after the loan is charged off,False
+funded_amnt_inv,investor_funding,drop,False,LEAKAGE: set by investors / the platform after the application was listed,False
+initial_list_status,investor_funding,drop,False,LEAKAGE: set by investors / the platform after the application was listed,False
+zip_code,fairness,drop,True,Location can proxy for race or ethnicity (redlining risk); excluded by design,False
+addr_state,fairness,drop,True,Location can proxy for race or ethnicity (redlining risk); excluded by design,False
+member_id,identifiers_and_free_text,drop,True,"IDs, URLs and free text: no predictive meaning or too many distinct values",False
+url,identifiers_and_free_text,drop,True,"IDs, URLs and free text: no predictive meaning or too many distinct values",False
+emp_title,identifiers_and_free_text,drop,True,"IDs, URLs and free text: no predictive meaning or too many distinct values",False
+desc,identifiers_and_free_text,drop,True,"IDs, URLs and free text: no predictive meaning or too many distinct values",False
+title,identifiers_and_free_text,drop,True,"IDs, URLs and free text: no predictive meaning or too many distinct values",False
+policy_code,platform_constants,drop,True,"Constant, or only varies after 2015 (joint loans, disbursement method), so the model cannot learn it from 2007-2013 training loans",False
+application_type,platform_constants,drop,True,"Constant, or only varies after 2015 (joint loans, disbursement method), so the model cannot learn it from 2007-2013 training loans",False
+disbursement_method,platform_constants,drop,True,"Constant, or only varies after 2015 (joint loans, disbursement method), so the model cannot learn it from 2007-2013 training loans",False
+annual_inc_joint,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+dti_joint,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+verification_status_joint,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+revol_bal_joint,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_fico_range_low,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_fico_range_high,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_earliest_cr_line,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_inq_last_6mths,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_mort_acc,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_open_acc,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_revol_util,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_open_act_il,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_num_rev_accts,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_chargeoff_within_12_mths,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_collections_12_mths_ex_med,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+sec_app_mths_since_last_major_derog,joint_applicant,drop,True,Joint / second applicant fields exist only from late 2015; empty in training years,False
+open_acc_6m,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+open_act_il,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+open_il_12m,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+open_il_24m,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+mths_since_rcnt_il,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+total_bal_il,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+il_util,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+open_rv_12m,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+open_rv_24m,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+max_bal_bc,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+all_util,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+inq_fi,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+total_cu_tl,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+inq_last_12m,bureau_added_2015,drop,True,Bureau fields added in late 2015; empty in training years,False
+tot_coll_amt,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+tot_cur_bal,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+total_rev_hi_lim,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+acc_open_past_24mths,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+avg_cur_bal,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+bc_open_to_buy,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+bc_util,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mo_sin_old_il_acct,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mo_sin_old_rev_tl_op,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mo_sin_rcnt_rev_tl_op,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mo_sin_rcnt_tl,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mort_acc,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mths_since_recent_bc,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mths_since_recent_bc_dlq,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mths_since_recent_inq,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mths_since_recent_revol_delinq,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_accts_ever_120_pd,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_actv_bc_tl,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_actv_rev_tl,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_bc_sats,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_bc_tl,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_il_tl,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_op_rev_tl,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_rev_accts,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_rev_tl_bal_gt_0,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_sats,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_tl_120dpd_2m,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_tl_30dpd,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_tl_90g_dpd_24m,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+num_tl_op_past_12m,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+pct_tl_nvr_dlq,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+percent_bc_gt_75,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+tot_hi_cred_lim,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+total_bal_ex_mort,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+total_bc_limit,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+total_il_high_credit_limit,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+mths_since_last_major_derog,bureau_added_2012,experiment,True,"Bureau fields added around mid-2012: missing for 22-30% of training loans (all the older ones) but ~0% in valid/test, so 'missing' would really mean 'issued before 2012' (a time proxy). The last three are >70% missing everywhere",True
+collections_12_mths_ex_med,near_constant_bureau,drop,True,"Almost always zero, so carries very little information",False
+acc_now_delinq,near_constant_bureau,drop,True,"Almost always zero, so carries very little information",False
+chargeoff_within_12_mths,near_constant_bureau,drop,True,"Almost always zero, so carries very little information",False
+delinq_amnt,near_constant_bureau,drop,True,"Almost always zero, so carries very little information",False
+tax_liens,near_constant_bureau,drop,True,"Almost always zero, so carries very little information",False

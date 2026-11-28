@@ -1,0 +1,120 @@
+{
+  "train_loans": 175426,
+  "valid_loans": 162570,
+  "folds": [
+    "2007-2010 -> 2011",
+    "2007-2011 -> 2012",
+    "2007-2012 -> 2013"
+  ],
+  "selected_model": "logistic_regression",
+  "best_model": "gradient_boosting",
+  "best_valid_auc": 0.6601,
+  "auc_tolerance": 0.01,
+  "selected_params": "{'classifier__C': 0.1, 'classifier__class_weight': 'balanced', 'classifier__l1_ratio': 1.0}",
+  "calibration": "isotonic",
+  "mean_pd_before_calibration": 0.48339061473326966,
+  "mean_pd_after_calibration": 0.13726394783785448,
+  "valid_default_rate": 0.13726394783785445,
+  "comparison": [
+    {
+      "model": "naive_bayes",
+      "cv_auc": 0.609,
+      "train_auc": 0.6197,
+      "valid_auc": 0.6082,
+      "valid_pr_auc": 0.1788,
+      "valid_brier": 0.1992,
+      "train_valid_gap": 0.0115,
+      "minutes": 0.119,
+      "best_params": "{'classifier__priors': None, 'classifier__var_smoothing': 0.001}"
+    },
+    {
+      "model": "logistic_regression",
+      "cv_auc": 0.6574,
+      "train_auc": 0.6646,
+      "valid_auc": 0.654,
+      "valid_pr_auc": 0.2177,
+      "valid_brier": 0.2404,
+      "train_valid_gap": 0.0106,
+      "minutes": 0.4319,
+      "best_params": "{'classifier__C': 0.1, 'classifier__class_weight': 'balanced', 'classifier__l1_ratio': 1.0}"
+    },
+    {
+      "model": "decision_tree",
+      "cv_auc": 0.6267,
+      "train_auc": 0.6465,
+      "valid_auc": 0.6239,
+      "valid_pr_auc": 0.1951,
+      "valid_brier": 0.2437,
+      "train_valid_gap": 0.0226,
+      "minutes": 0.2403,
+      "best_params": "{'classifier__class_weight': 'balanced', 'classifier__max_depth': 6, 'classifier__min_samples_leaf': 100}"
+    },
+    {
+      "model": "random_forest",
+      "cv_auc": 0.6579,
+      "train_auc": 0.746,
+      "valid_auc": 0.6571,
+      "valid_pr_auc": 0.2212,
+      "valid_brier": 0.2198,
+      "train_valid_gap": 0.089,
+      "minutes": 1.779,
+      "best_params": "{'classifier__class_weight': 'balanced', 'classifier__max_depth': 12, 'classifier__min_samples_leaf': 50}"
+    },
+    {
+      "model": "gradient_boosting",
+      "cv_auc": 0.6569,
+      "train_auc": 0.6908,
+      "valid_auc": 0.6601,
+      "valid_pr_auc": 0.2234,
+      "valid_brier": 0.2337,
+      "train_valid_gap": 0.0306,
+      "minutes": 0.4045,
+      "best_params": "{'classifier__class_weight': 'balanced', 'classifier__learning_rate': 0.05, 'classifier__max_depth': 3}"
+    }
+  ],
+  "experiment": [
+    {
+      "model": "logistic_regression",
+      "train_years": "2012-2013",
+      "train_loans": 143892,
+      "extra_fields": 37,
+      "share_train_rows_without_block": 0.157,
+      "valid_auc_without": 0.6565,
+      "valid_auc_with": 0.676,
+      "auc_difference": 0.0196,
+      "difference_ci_low": 0.0179,
+      "difference_ci_high": 0.0214
+    },
+    {
+      "model": "gradient_boosting",
+      "train_years": "2012-2013",
+      "train_loans": 143892,
+      "extra_fields": 37,
+      "share_train_rows_without_block": 0.157,
+      "valid_auc_without": 0.6595,
+      "valid_auc_with": 0.6779,
+      "auc_difference": 0.0184,
+      "difference_ci_low": 0.0168,
+      "difference_ci_high": 0.02
+    }
+  ],
+  "files_written": [
+    "models/naive_bayes.joblib",
+    "models/logistic_regression.joblib",
+    "models/decision_tree.joblib",
+    "models/random_forest.joblib",
+    "models/gradient_boosting.joblib",
+    "models/final_model.joblib",
+    "data/processed/05_valid_predictions.parquet",
+    "reports/figures/05_roc_validation.png",
+    "reports/figures/05_logreg_odds_ratios.png",
+    "reports/figures/05_rf_feature_importance.png",
+    "reports/figures/05_decision_tree.png",
+    "reports/05_model_comparison.csv",
+    "reports/05_class_weight_comparison.csv",
+    "reports/05_logreg_odds_ratios.csv",
+    "reports/05_rf_feature_importance.csv",
+    "reports/05_bureau_experiment.csv",
+    "reports/05_summary.json"
+  ]
+}

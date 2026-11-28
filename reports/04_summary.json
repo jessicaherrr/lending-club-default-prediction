@@ -1,0 +1,51 @@
+{
+  "splits": [
+    {
+      "split": "train",
+      "loans": 175426,
+      "defaults": 22157,
+      "default_rate": 0.1263,
+      "first_issue": "2007-06",
+      "last_issue": "2013-12"
+    },
+    {
+      "split": "valid",
+      "loans": 162570,
+      "defaults": 22315,
+      "default_rate": 0.1373,
+      "first_issue": "2014-01",
+      "last_issue": "2014-12"
+    },
+    {
+      "split": "test",
+      "loans": 283026,
+      "defaults": 42132,
+      "default_rate": 0.1489,
+      "first_issue": "2015-01",
+      "last_issue": "2015-12"
+    }
+  ],
+  "n_numeric": 19,
+  "n_binary": 3,
+  "n_categorical": 3,
+  "derived_features": [
+    "fico_mid",
+    "credit_history_months",
+    "loan_to_income",
+    "revol_bal_to_income",
+    "open_to_total_acc"
+  ],
+  "checks_passed": [
+    "every loan is in exactly one split",
+    "train ends before valid starts, valid ends before test starts",
+    "no loan id appears in two splits"
+  ],
+  "files_written": [
+    "data/processed/04_train.parquet",
+    "data/processed/04_valid.parquet",
+    "data/processed/04_test.parquet",
+    "reports/04_split_summary.csv",
+    "reports/04_feature_summary.csv",
+    "reports/04_summary.json"
+  ]
+}

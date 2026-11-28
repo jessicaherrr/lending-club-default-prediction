@@ -1,0 +1,6 @@
+model,cv_auc,train_auc,valid_auc,valid_pr_auc,valid_brier,train_valid_gap,minutes,best_params
+naive_bayes,0.609,0.6197,0.6082,0.1788,0.1992,0.0115,0.119,"{'classifier__priors': None, 'classifier__var_smoothing': 0.001}"
+logistic_regression,0.6574,0.6646,0.654,0.2177,0.2404,0.0106,0.4319,"{'classifier__C': 0.1, 'classifier__class_weight': 'balanced', 'classifier__l1_ratio': 1.0}"
+decision_tree,0.6267,0.6465,0.6239,0.1951,0.2437,0.0226,0.2403,"{'classifier__class_weight': 'balanced', 'classifier__max_depth': 6, 'classifier__min_samples_leaf': 100}"
+random_forest,0.6579,0.746,0.6571,0.2212,0.2198,0.089,1.779,"{'classifier__class_weight': 'balanced', 'classifier__max_depth': 12, 'classifier__min_samples_leaf': 50}"
+gradient_boosting,0.6569,0.6908,0.6601,0.2234,0.2337,0.0306,0.4045,"{'classifier__class_weight': 'balanced', 'classifier__learning_rate': 0.05, 'classifier__max_depth': 3}"

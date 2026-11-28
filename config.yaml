@@ -1,0 +1,380 @@
+# Central configuration. Every script reads this file; nothing is hard-coded in the code.
+
+seed: 42
+
+# paths (relative to repo root)
+paths:
+  raw_loans: data/raw/accepted_2007_to_2018Q4.csv   # Kaggle: wordsforthewise/lending-club
+  processed_dir: data/processed
+  models_dir: models
+  reports_dir: reports
+  figures_dir: reports/figures
+
+# loading
+load:
+  chunk_size: 250000        # rows per chunk for the full-file profile (keeps memory flat)
+  # Text columns read as pandas "category" (few distinct values, repeated millions of times).
+  # Every other kept column is numeric and read as float32 (half the memory of float64;
+  # 7 significant digits is far more precision than dollar amounts or counts need).
+  category_columns:
+    - term
+    - grade
+    - sub_grade
+    - emp_length
+    - home_ownership
+    - verification_status
+    - issue_d
+    - loan_status
+    - purpose
+    - earliest_cr_line
+  id_column: id             # read as text: the file's footer rows put sentences in this column
+
+# time split (by issue year)
+# Steps 01-03 use these years for reporting; step 04 performs the split.
+split:
+  train: [2007, 2013]
+  valid: [2014, 2014]
+  test: [2015, 2015]
+
+# target and scope (step 02)
+target:
+  name: default
+  positive_statuses:            # default = 1
+    - Charged Off
+    - Default                   # 121+ days late; charge-off is the expected next status
+    - "Does not meet the credit policy. Status:Charged Off"
+  negative_statuses:            # default = 0
+    - Fully Paid
+    - "Does not meet the credit policy. Status:Fully Paid"
+  # Any other status (Current, Late, In Grace Period) has no final outcome and is dropped.
+
+scope:
+  term_months: 36
+  data_snapshot: "2018-12-31"   # last month covered by the raw file
+
+cleaning:
+  # Rare home_ownership values merged into one level so one-hot encoding stays stable.
+  home_ownership_other: [ANY, NONE, OTHER]
+  # New 0/1 column -> source column. For the first two, missing means "never happened".
+  missing_indicators:
+    never_delinquent: mths_since_last_delinq
+    no_public_record: mths_since_last_record
+    emp_length_missing: emp_length
+  tukey_k: 1.5                  # outlier fences: Q1 - k*IQR, Q3 + k*IQR
+  payment_tolerance: 1.0        # dollars, for the payment identity checks
+  outlier_report_columns: [loan_amnt, annual_inc, dti, delinq_2yrs, fico_range_low,
+                           inq_last_6mths, open_acc, pub_rec, revol_bal, revol_util,
+                           total_acc, pub_rec_bankruptcies, emp_length_years]
+
+# valid ranges [min, max]
+# Values outside these ranges are counted in the data quality report (step 01)
+# and set to missing in step 02. null = no bound on that side.
+valid_ranges:
+  loan_amnt: [500, 40000]          # Lending Club product limits
+  annual_inc: [1, null]            # an approved loan with zero income is a data error
+  dti: [0, 100]                    # negative or >100% DTI is not a real ratio
+  fico_range_low: [300, 850]       # FICO scale
+  fico_range_high: [300, 850]
+  int_rate: [0, 40]
+  revol_util: [0, 200]             # can exceed 100% (over limit), but not by this much
+  delinq_2yrs: [0, null]
+  inq_last_6mths: [0, null]
+  mths_since_last_delinq: [0, null]
+  mths_since_last_record: [0, null]
+  open_acc: [0, null]
+  pub_rec: [0, null]
+  revol_bal: [0, null]
+  total_acc: [0, null]
+  pub_rec_bankruptcies: [0, null]
+  funded_amnt: [0, null]
+  total_pymnt: [0, null]
+  recoveries: [0, null]
+
+# column audit (leakage + relevance)
+# Every one of the 151 raw columns must appear exactly once below; step 01 fails otherwise.
+# decision:
+#   feature    model input (directly, or after parsing / deriving in steps 02 and 04)
+#   target     source of the label
+#   key        identifiers / filters used to organize the data, never model inputs
+#   benchmark  Lending Club's own pricing; kept for EDA and the "reject grades F-G" baseline only
+#   eval_only  recorded after issue; kept ONLY to compute realized profit in step 07
+#   experiment loaded only for the step 05 experiment, never used by the main model
+#   drop       not loaded
+# known_at_application: could a lender see this value when deciding to approve?
+column_audit:
+  - group: application_features
+    decision: feature
+    known_at_application: true
+    reason: "Supplied by the borrower or pulled from the credit bureau at application"
+    columns: [loan_amnt, emp_length, home_ownership, annual_inc, verification_status, purpose,
+              dti, delinq_2yrs, earliest_cr_line, fico_range_low, fico_range_high,
+              inq_last_6mths, mths_since_last_delinq, mths_since_last_record, open_acc,
+              pub_rec, revol_bal, revol_util, total_acc, pub_rec_bankruptcies]
+
+  - group: target
+    decision: target
+    known_at_application: false
+    reason: "Final loan outcome; mapped to default = 1 / 0 in step 02"
+    columns: [loan_status]
+
+  - group: keys_and_filters
+    decision: key
+    known_at_application: true
+    reason: "id checks duplicates; issue_d drives the time split; term keeps 36-month loans"
+    columns: [id, issue_d, term]
+
+  - group: lending_club_pricing
+    decision: benchmark
+    known_at_application: true
+    reason: "Output of Lending Club's own risk model. Using it as a feature would mostly copy
+             LC's score; kept to compare our model against LC's grades"
+    columns: [int_rate, grade, sub_grade]
+
+  - group: lending_club_payment
+    decision: drop
+    known_at_application: true
+    reason: "Monthly payment computed from int_rate (LC's pricing); not needed"
+    columns: [installment]
+
+  - group: realized_cash_flows
+    decision: eval_only
+    known_at_application: false
+    reason: "Cash lent and cash collected over the loan's life. LEAKAGE if used as a feature;
+             kept only to measure realized profit of an approval policy"
+    columns: [funded_amnt, total_pymnt, total_rec_prncp, total_rec_int, total_rec_late_fee,
+              recoveries, collection_recovery_fee]
+
+  - group: repayment_status
+    decision: drop
+    known_at_application: false
+    reason: "LEAKAGE: balances, payments and dates recorded while the loan was being repaid"
+    columns: [out_prncp, out_prncp_inv, total_pymnt_inv, last_pymnt_d, last_pymnt_amnt,
+              next_pymnt_d, pymnt_plan]
+
+  - group: post_issue_credit_pull
+    decision: drop
+    known_at_application: false
+    reason: "LEAKAGE: credit report pulled again after issue (falls sharply before default)"
+    columns: [last_credit_pull_d, last_fico_range_high, last_fico_range_low]
+
+  - group: hardship_program
+    decision: drop
+    known_at_application: false
+    reason: "LEAKAGE: hardship plans are offered only to borrowers already in trouble"
+    columns: [hardship_flag, hardship_type, hardship_reason, hardship_status, deferral_term,
+              hardship_amount, hardship_start_date, hardship_end_date, payment_plan_start_date,
+              hardship_length, hardship_dpd, hardship_loan_status,
+              orig_projected_additional_accrued_interest, hardship_payoff_balance_amount,
+              hardship_last_payment_amount]
+
+  - group: debt_settlement
+    decision: drop
+    known_at_application: false
+    reason: "LEAKAGE: settlement is negotiated after the loan is charged off"
+    columns: [debt_settlement_flag, debt_settlement_flag_date, settlement_status,
+              settlement_date, settlement_amount, settlement_percentage, settlement_term]
+
+  - group: investor_funding
+    decision: drop
+    known_at_application: false
+    reason: "LEAKAGE: set by investors / the platform after the application was listed"
+    columns: [funded_amnt_inv, initial_list_status]
+
+  - group: fairness
+    decision: drop
+    known_at_application: true
+    reason: "Location can proxy for race or ethnicity (redlining risk); excluded by design"
+    columns: [zip_code, addr_state]
+
+  - group: identifiers_and_free_text
+    decision: drop
+    known_at_application: true
+    reason: "IDs, URLs and free text: no predictive meaning or too many distinct values"
+    columns: [member_id, url, emp_title, desc, title]
+
+  - group: platform_constants
+    decision: drop
+    known_at_application: true
+    reason: "Constant, or only varies after 2015 (joint loans, disbursement method), so
+             the model cannot learn it from 2007-2013 training loans"
+    columns: [policy_code, application_type, disbursement_method]
+
+  - group: joint_applicant
+    decision: drop
+    known_at_application: true
+    reason: "Joint / second applicant fields exist only from late 2015; empty in training years"
+    columns: [annual_inc_joint, dti_joint, verification_status_joint, revol_bal_joint,
+              sec_app_fico_range_low, sec_app_fico_range_high, sec_app_earliest_cr_line,
+              sec_app_inq_last_6mths, sec_app_mort_acc, sec_app_open_acc, sec_app_revol_util,
+              sec_app_open_act_il, sec_app_num_rev_accts, sec_app_chargeoff_within_12_mths,
+              sec_app_collections_12_mths_ex_med, sec_app_mths_since_last_major_derog]
+
+  - group: bureau_added_2015
+    decision: drop
+    known_at_application: true
+    reason: "Bureau fields added in late 2015; empty in training years"
+    columns: [open_acc_6m, open_act_il, open_il_12m, open_il_24m, mths_since_rcnt_il,
+              total_bal_il, il_util, open_rv_12m, open_rv_24m, max_bal_bc, all_util,
+              inq_fi, total_cu_tl, inq_last_12m]
+
+  - group: bureau_added_2012
+    decision: experiment
+    known_at_application: true
+    reason: "Bureau fields added around mid-2012: missing for 22-30% of training loans
+             (all the older ones) but ~0% in valid/test, so 'missing' would really mean
+             'issued before 2012' (a time proxy). The last three are >70% missing everywhere"
+    columns: [tot_coll_amt, tot_cur_bal, total_rev_hi_lim, acc_open_past_24mths, avg_cur_bal,
+              bc_open_to_buy, bc_util, mo_sin_old_il_acct, mo_sin_old_rev_tl_op,
+              mo_sin_rcnt_rev_tl_op, mo_sin_rcnt_tl, mort_acc, mths_since_recent_bc,
+              mths_since_recent_bc_dlq, mths_since_recent_inq, mths_since_recent_revol_delinq,
+              num_accts_ever_120_pd, num_actv_bc_tl, num_actv_rev_tl, num_bc_sats, num_bc_tl,
+              num_il_tl, num_op_rev_tl, num_rev_accts, num_rev_tl_bal_gt_0, num_sats,
+              num_tl_120dpd_2m, num_tl_30dpd, num_tl_90g_dpd_24m, num_tl_op_past_12m,
+              pct_tl_nvr_dlq, percent_bc_gt_75, tot_hi_cred_lim, total_bal_ex_mort,
+              total_bc_limit, total_il_high_credit_limit, mths_since_last_major_derog]
+
+  - group: near_constant_bureau
+    decision: drop
+    known_at_application: true
+    reason: "Almost always zero, so carries very little information"
+    columns: [collections_12_mths_ex_med, acc_now_delinq, chargeoff_within_12_mths,
+              delinq_amnt, tax_liens]
+
+# model features (steps 04-05)
+features:
+  numeric: [loan_amnt, annual_inc, dti, emp_length_years, delinq_2yrs, fico_mid,
+            inq_last_6mths, mths_since_last_delinq, mths_since_last_record, open_acc,
+            pub_rec, revol_bal, revol_util, total_acc, pub_rec_bankruptcies,
+            credit_history_months, loan_to_income, revol_bal_to_income, open_to_total_acc]
+  binary: [never_delinquent, no_public_record, emp_length_missing]
+  categorical: [home_ownership, verification_status, purpose]
+  # Right-skewed money amounts (skewness > 25 in step 02): log1p before scaling.
+  log_transform: [annual_inc, revol_bal, revol_bal_to_income]
+  # Built or parsed feature -> raw columns it comes from. The leakage guard checks the
+  # raw sources, so a feature derived from a post-issue column is caught too.
+  derived_from:
+    emp_length_years: [emp_length]
+    fico_mid: [fico_range_low, fico_range_high]
+    credit_history_months: [earliest_cr_line, issue_d]
+    loan_to_income: [loan_amnt, annual_inc]
+    revol_bal_to_income: [revol_bal, annual_inc]
+    open_to_total_acc: [open_acc, total_acc]
+    never_delinquent: [mths_since_last_delinq]
+    no_public_record: [mths_since_last_record]
+    emp_length_missing: [emp_length]
+
+# figures
+# Light-mode reference palette (validated for color-vision deficiency): slot 1 blue,
+# slot 2 orange. Fully paid = blue, default = orange in every figure.
+plots:
+  dpi: 150
+  color_paid: "#257de0"
+  color_default: "#f47230"
+  color_neutral: "#9c9c9c"
+  color_text: "#191919"
+  color_text_secondary: "#666666"
+  color_grid: "#e6e6e6"
+  diverging: ["#257de0", "#efefef", "#ec4647"]   # negative, zero, positive
+  # Fixed categorical order for comparing models (one color per model, never cycled).
+  categorical: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+
+# EDA (step 03)
+eda:
+  # EDA uses train + valid years only; the test year stays unseen until step 06.
+  boxplot_columns: [fico_range_low, dti, annual_inc, revol_util, loan_amnt, int_rate]
+  log_scale_columns: [annual_inc]
+  correlation_columns: [loan_amnt, annual_inc, dti, emp_length_years, delinq_2yrs,
+                        fico_range_low, inq_last_6mths, mths_since_last_delinq, open_acc,
+                        pub_rec, revol_bal, revol_util, total_acc, pub_rec_bankruptcies,
+                        int_rate, default]
+  min_loans_per_group: 500   # smaller purpose groups are shown but flagged as noisy
+
+# modeling (step 05)
+pipeline:
+  tukey_k: 3.0                  # clip only "far out" values (Tukey's outer fences)
+  fallback_quantile: 0.999      # cap for mostly-zero columns where IQR = 0
+  min_category_frequency: 200   # rarer categories are grouped as "infrequent"
+
+cv:
+  n_folds: 3                    # expanding window: validate on each of the last 3 training years
+
+# Fixed params are set once; grid params are tuned by GridSearchCV.
+# class_weight null vs balanced is part of every grid that supports it (imbalance comparison);
+# naive Bayes has no class_weight, so equal priors [0.5, 0.5] play the same role.
+models:
+  naive_bayes:
+    params: {}
+    grid:
+      classifier__var_smoothing: [1.0e-9, 1.0e-6, 1.0e-3]
+      classifier__priors: [null, [0.5, 0.5]]
+  logistic_regression:
+    params: {penalty: elasticnet, solver: saga, max_iter: 1000, tol: 0.001}
+    grid:
+      classifier__C: [0.01, 0.1, 1.0]
+      classifier__l1_ratio: [0.0, 0.5, 1.0]
+      classifier__class_weight: [null, balanced]
+  decision_tree:
+    params: {}
+    grid:
+      classifier__max_depth: [3, 4, 5, 6]
+      classifier__min_samples_leaf: [100, 500]
+      classifier__class_weight: [null, balanced]
+  random_forest:
+    params: {n_estimators: 200, max_features: sqrt}
+    grid:
+      classifier__max_depth: [8, 12]
+      classifier__min_samples_leaf: [50, 200]
+      classifier__class_weight: [null, balanced]
+  gradient_boosting:
+    params: {max_iter: 500, early_stopping: true, validation_fraction: 0.1}
+    grid:
+      classifier__learning_rate: [0.05, 0.1]
+      classifier__max_depth: [3, 6]
+      classifier__class_weight: [null, balanced]
+  xgboost:                      # used only if the xgboost package is installed
+    params: {n_estimators: 300, eval_metric: auc}
+    grid:
+      classifier__learning_rate: [0.05, 0.1]
+      classifier__max_depth: [3, 6]
+
+selection:
+  # Simplest first. A model within auc_tolerance of the best validation AUC wins
+  # over every more complex model.
+  simplicity_order: [naive_bayes, logistic_regression, decision_tree, random_forest,
+                     gradient_boosting, xgboost]
+  auc_tolerance: 0.01
+  calibration: isotonic         # fit on the validation year
+
+experiment:
+  # Do the 2012-era bureau fields help? Train on years where they mostly exist.
+  train_years: [2012, 2013]
+  audit_group: bureau_added_2012
+  models: [logistic_regression, gradient_boosting]
+  bootstrap_samples: 200
+
+importance:
+  top_n: 15
+  tree_plot_depth: 3
+
+# evaluation (step 06)
+evaluation:
+  bootstrap_samples: 500
+  ci_level: 0.95
+  n_deciles: 10
+  # Classification metrics need a cutoff: the one that maximizes F1 on the validation
+  # year. Step 07 replaces it with the profit-maximizing cutoff.
+  pdp_features: [fico_mid, dti, annual_inc, loan_to_income, revol_util, inq_last_6mths]
+  pdp_sample_size: 5000       # training loans used to draw partial dependence curves
+  calibration_bins: 10
+
+# business decision (step 07)
+business:
+  # Realized profit per loan = total_pymnt - funded_amnt - collection_recovery_fee.
+  # total_pymnt already includes recoveries (verified in step 02), so they are not added again.
+  threshold_grid_size: 200       # candidate PD cutoffs (quantiles of validation PDs)
+  rejected_grades: [F, G]        # rule-based benchmark policy
+  # Sensitivity analysis: costs the base case leaves out. Each scenario picks its own cutoff
+  # on 2014 and applies it to 2015.
+  servicing_fee: 0.01            # share of collected payments (what LC charged investors)
+  average_balance_years: 1.5     # a 36-month amortizing loan carries ~half its amount for 3 years
+  funding_cost_scenarios: [0.0, 0.02, 0.03, 0.05]   # annual cost of the money lent

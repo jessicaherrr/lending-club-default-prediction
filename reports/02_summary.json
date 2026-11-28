@@ -1,0 +1,65 @@
+{
+  "loans": 621022,
+  "defaults": 86604,
+  "default_rate": 0.13945399679882517,
+  "default_rate_by_year": {
+    "2007": 0.2620232172470978,
+    "2008": 0.20727120768909318,
+    "2009": 0.1369058890361674,
+    "2010": 0.109217999126256,
+    "2011": 0.10630451741011276,
+    "2012": 0.13579480101219232,
+    "2013": 0.12325984346059628,
+    "2014": 0.13726394783785445,
+    "2015": 0.14886264866125373
+  },
+  "invalid_values_set_to_missing": {
+    "loan_amnt": 0,
+    "annual_inc": 1668,
+    "dti": 2563,
+    "fico_range_low": 0,
+    "fico_range_high": 0,
+    "int_rate": 0,
+    "revol_util": 2,
+    "delinq_2yrs": 0,
+    "inq_last_6mths": 0,
+    "mths_since_last_delinq": 0,
+    "mths_since_last_record": 0,
+    "open_acc": 0,
+    "pub_rec": 0,
+    "revol_bal": 0,
+    "total_acc": 0,
+    "pub_rec_bankruptcies": 0,
+    "funded_amnt": 0,
+    "total_pymnt": 0,
+    "recoveries": 0
+  },
+  "unresolved_test_year": 147,
+  "unresolved_test_year_pct": 0.05191172887245606,
+  "funnel": [
+    {
+      "filter": "all loans",
+      "rows": 2260668
+    },
+    {
+      "filter": "36-month term",
+      "rows": 1609754
+    },
+    {
+      "filter": "full term ended before snapshot",
+      "rows": 621169
+    },
+    {
+      "filter": "has a final outcome",
+      "rows": 621022
+    }
+  ],
+  "files_written": [
+    "data/processed/02_loans_clean.parquet",
+    "reports/02_scope_funnel.csv",
+    "reports/02_unresolved_loans.csv",
+    "reports/02_outlier_report.csv",
+    "reports/02_assumptions.csv",
+    "reports/02_summary.json"
+  ]
+}

@@ -1,0 +1,16 @@
+column,median_class_0,median_class_1,mean_class_0,mean_class_1
+loan_amnt,10000.0,10000.0,12267.185,11823.878
+annual_inc,60000.0,52000.0,72221.664,62221.49
+dti,16.09,18.08,16.555,18.227
+emp_length_years,6.0,6.0,5.834,5.651
+delinq_2yrs,0.0,0.0,0.279,0.306
+fico_range_low,690.0,680.0,697.688,686.889
+inq_last_6mths,0.0,1.0,0.77,0.981
+mths_since_last_delinq,31.0,30.0,34.327,33.807
+open_acc,10.0,10.0,10.939,11.008
+pub_rec,0.0,0.0,0.165,0.188
+revol_bal,10759.0,9842.5,15259.475,13670.098
+revol_util,55.6,59.5,54.461,58.136
+total_acc,23.0,22.0,24.465,23.519
+pub_rec_bankruptcies,0.0,0.0,0.111,0.127
+int_rate,12.35,14.16,12.378,14.355

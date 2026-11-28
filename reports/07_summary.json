@@ -1,0 +1,148 @@
+{
+  "validation": {
+    "threshold": 1.0,
+    "approval_rate": 0.9999938488035923,
+    "total_profit": 180510118.21207774,
+    "approve_all_profit": 180507726.06876814
+  },
+  "break_even": {
+    "pd": 0.31306465883478685,
+    "gain": 1977.2828804722453,
+    "loss": 4338.610097775785
+  },
+  "test": {
+    "approval_rate": 0.9999964667557044,
+    "total_profit": 230266580.18066943,
+    "uplift_pct": -0.0012383188276990722,
+    "best_possible_profit": 230405064.624555
+  },
+  "policies": [
+    {
+      "policy": "approve all",
+      "approval_rate": 1.0,
+      "approved_loans": 283026,
+      "default_rate_approved": 0.14886264866125373,
+      "defaults_avoided": 0,
+      "good_loans_declined": 0,
+      "total_profit": 230269431.650396,
+      "profit_per_approved_loan": 813.598155824539,
+      "profit_vs_approve_all": 0.0
+    },
+    {
+      "policy": "reject grades F-G",
+      "approval_rate": 0.9943256096613032,
+      "approved_loans": 281420,
+      "default_rate_approved": 0.1472603226494208,
+      "defaults_avoided": 690,
+      "good_loans_declined": 916,
+      "total_profit": 230780221.32264483,
+      "profit_per_approved_loan": 820.0562196099951,
+      "profit_vs_approve_all": 510789.67224884033
+    },
+    {
+      "policy": "LC sub-grade, same approval rate as model",
+      "approval_rate": 0.9999964667557044,
+      "approved_loans": 283025,
+      "default_rate_approved": 0.14885964137443689,
+      "defaults_avoided": 1,
+      "good_loans_declined": 0,
+      "total_profit": 230271088.9804741,
+      "profit_per_approved_loan": 813.6068862484732,
+      "profit_vs_approve_all": 1657.330078125
+    },
+    {
+      "policy": "model: approve if PD < 1.000",
+      "approval_rate": 0.9999964667557044,
+      "approved_loans": 283025,
+      "default_rate_approved": 0.14886317463121632,
+      "defaults_avoided": 0,
+      "good_loans_declined": 1,
+      "total_profit": 230266580.18066943,
+      "profit_per_approved_loan": 813.5909555009961,
+      "profit_vs_approve_all": -2851.4697265625
+    }
+  ],
+  "sensitivity": [
+    {
+      "scenario": "base case (realized cash only)",
+      "servicing_fee": 0.0,
+      "funding_cost": 0.0,
+      "break_even_pd_2014": 0.31306465883478685,
+      "cutoff_from_2014": 1.0,
+      "approval_rate_2015": 0.9999964667557044,
+      "default_rate_approved_2015": 0.14886317463121632,
+      "profit_model_$M": 230.26658018066942,
+      "profit_approve_all_$M": 230.269431650396,
+      "profit_lc_same_rate_$M": 230.2710889804741,
+      "model_vs_all_$M": -0.0028514697265625,
+      "best_possible_2015_$M": 230.405064624555
+    },
+    {
+      "scenario": "1% fee + 0%/yr funding",
+      "servicing_fee": 0.01,
+      "funding_cost": 0.0,
+      "break_even_pd_2014": 0.29299066329720863,
+      "cutoff_from_2014": 1.0,
+      "approval_rate_2015": 0.9999964667557044,
+      "default_rate_approved_2015": 0.14886317463121632,
+      "profit_model_$M": 191.64936517899363,
+      "profit_approve_all_$M": 191.652092634023,
+      "profit_lc_same_rate_$M": 191.65380339080036,
+      "model_vs_all_$M": -0.0027274550293684007,
+      "best_possible_2015_$M": 192.08899673521213
+    },
+    {
+      "scenario": "1% fee + 2%/yr funding",
+      "servicing_fee": 0.01,
+      "funding_cost": 0.02,
+      "break_even_pd_2014": 0.23280863177503308,
+      "cutoff_from_2014": 0.32415254237288127,
+      "approval_rate_2015": 0.995120589627808,
+      "default_rate_approved_2015": 0.14785989454810133,
+      "profit_model_$M": 83.46007474281659,
+      "profit_approve_all_$M": 82.92306863402304,
+      "profit_lc_same_rate_$M": 84.0906801037351,
+      "model_vs_all_$M": 0.5370061087935418,
+      "best_possible_2015_$M": 85.60862625760791
+    },
+    {
+      "scenario": "1% fee + 3%/yr funding",
+      "servicing_fee": 0.01,
+      "funding_cost": 0.03,
+      "break_even_pd_2014": 0.20260524384507267,
+      "cutoff_from_2014": 0.2764857881136951,
+      "approval_rate_2015": 0.9889868775306863,
+      "default_rate_approved_2015": 0.14661193459302846,
+      "profit_model_$M": 30.3503601102122,
+      "profit_approve_all_$M": 28.558556634023013,
+      "profit_lc_same_rate_$M": 30.91499605868298,
+      "model_vs_all_$M": 1.791803476189185,
+      "best_possible_2015_$M": 37.652894072025596
+    },
+    {
+      "scenario": "1% fee + 5%/yr funding",
+      "servicing_fee": 0.01,
+      "funding_cost": 0.05,
+      "break_even_pd_2014": 0.14197232134398463,
+      "cutoff_from_2014": 0.1833134942105832,
+      "approval_rate_2015": 0.759590991640344,
+      "default_rate_approved_2015": 0.11891582629404979,
+      "profit_model_$M": -47.47532867797443,
+      "profit_approve_all_$M": -80.170467365977,
+      "profit_lc_same_rate_$M": -45.67290596761705,
+      "model_vs_all_$M": 32.69513868800257,
+      "best_possible_2015_$M": -0.2690692342555239
+    }
+  ],
+  "files_written": [
+    "reports/07_profit_curve_valid.csv",
+    "reports/07_profit_curve_test.csv",
+    "reports/07_policy_comparison.csv",
+    "reports/figures/07_profit_curve.png",
+    "reports/figures/07_policy_comparison.png",
+    "reports/figures/07_risk_vs_volume.png",
+    "reports/07_sensitivity.csv",
+    "reports/figures/07_sensitivity.png",
+    "reports/07_summary.json"
+  ]
+}

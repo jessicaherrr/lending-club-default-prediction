@@ -1,0 +1,4 @@
+split,loans,defaults,default_rate,first_issue,last_issue
+train,175426,22157,0.1263,2007-06,2013-12
+valid,162570,22315,0.1373,2014-01,2014-12
+test,283026,42132,0.1489,2015-01,2015-12

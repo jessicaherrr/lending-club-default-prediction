@@ -1,0 +1,6 @@
+scenario,servicing_fee,funding_cost,break_even_pd_2014,cutoff_from_2014,approval_rate_2015,default_rate_approved_2015,profit_model_$M,profit_approve_all_$M,profit_lc_same_rate_$M,model_vs_all_$M,best_possible_2015_$M
+base case (realized cash only),0.0,0.0,0.3131,1.0,1.0,0.1489,230.2666,230.2694,230.2711,-0.0029,230.4051
+1% fee + 0%/yr funding,0.01,0.0,0.293,1.0,1.0,0.1489,191.6494,191.6521,191.6538,-0.0027,192.089
+1% fee + 2%/yr funding,0.01,0.02,0.2328,0.3242,0.9951,0.1479,83.4601,82.9231,84.0907,0.537,85.6086
+1% fee + 3%/yr funding,0.01,0.03,0.2026,0.2765,0.989,0.1466,30.3504,28.5586,30.915,1.7918,37.6529
+1% fee + 5%/yr funding,0.01,0.05,0.142,0.1833,0.7596,0.1189,-47.4753,-80.1705,-45.6729,32.6951,-0.2691

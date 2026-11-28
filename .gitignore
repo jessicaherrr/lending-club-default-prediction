@@ -1,0 +1,30 @@
+# Data and trained models are large and are rebuilt by the step scripts.
+# The raw CSV alone is 1.6 GB, over GitHub's 100 MB file limit.
+data/
+models/
+
+# reports/ (CSV, JSON and PNG, under 2 MB) is committed on purpose: the notebook reads it,
+# so it runs in Google Colab without the raw file.
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
+
+# Local assistant settings
+.claude/
+CLAUDE.md
+
+# Secrets
+.env
+*.key

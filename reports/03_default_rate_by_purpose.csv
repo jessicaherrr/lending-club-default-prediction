@@ -1,0 +1,15 @@
+purpose,loans,defaults,default_rate
+car,4186,431,0.103
+credit_card,79738,8836,0.1108
+debt_consolidation,190806,26041,0.1365
+home_improvement,18668,2153,0.1153
+house,1610,242,0.1503
+major_purchase,7685,847,0.1102
+medical,3814,630,0.1652
+moving,2601,474,0.1822
+other,18865,2967,0.1573
+renewable_energy,288,49,0.1701
+small_business,5126,1165,0.2273
+vacation,2257,338,0.1498
+wedding,1947,218,0.112
+educational,405,81,0.2

@@ -1,0 +1,7 @@
+check,assumption,subset,n_loans,share_holds
+identity_all,total_pymnt = principal + interest + late fees + recoveries,all loans,621022,1.0
+includes_recoveries,total_pymnt = principal + interest + late fees + recoveries,loans with recoveries > 0,68192,1.0
+excludes_recoveries,total_pymnt = principal + interest + late fees (no recoveries),loans with recoveries > 0,68192,0.0254
+funded_equals_requested,funded_amnt = loan_amnt (cash lent = amount requested),all loans,621022,0.9986
+paid_off_full_principal,fully paid loans repaid all principal (total_rec_prncp = funded_amnt),fully paid,534418,1.0
+charged_off_short_principal,charged-off loans repaid less principal than lent,charged off / default,86604,0.9999

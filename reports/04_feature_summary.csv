@@ -1,0 +1,23 @@
+feature,missing_pct,median,mean,built_from
+loan_amnt,0.0,10000.0,11859.724,loan_amnt
+annual_inc,0.002,60000.0,69428.859,annual_inc
+dti,0.0,15.73,16.054,dti
+emp_length_years,4.309,6.0,5.692,emp_length
+delinq_2yrs,0.017,0.0,0.221,delinq_2yrs
+fico_mid,0.0,697.0,701.737,"fico_range_low, fico_range_high"
+inq_last_6mths,0.017,0.0,0.836,inq_last_6mths
+mths_since_last_delinq,58.229,32.0,35.102,mths_since_last_delinq
+mths_since_last_record,90.397,93.0,79.629,mths_since_last_record
+open_acc,0.017,10.0,10.522,open_acc
+pub_rec,0.017,0.0,0.101,pub_rec
+revol_bal,0.0,10903.0,15003.248,revol_bal
+revol_util,0.104,57.9,55.794,revol_util
+total_acc,0.017,22.0,23.442,total_acc
+pub_rec_bankruptcies,0.778,0.0,0.081,pub_rec_bankruptcies
+credit_history_months,0.017,163.0,178.835,"earliest_cr_line, issue_d"
+loan_to_income,0.002,0.179,0.194,"loan_amnt, annual_inc"
+revol_bal_to_income,0.002,0.192,0.23,"revol_bal, annual_inc"
+open_to_total_acc,0.017,0.471,0.493,"open_acc, total_acc"
+never_delinquent,0.0,1.0,0.582,mths_since_last_delinq
+no_public_record,0.0,1.0,0.904,mths_since_last_record
+emp_length_missing,0.0,0.0,0.043,emp_length

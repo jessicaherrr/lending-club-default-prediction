@@ -1,0 +1,6 @@
+model,best_cv_auc_unweighted,best_cv_auc_weighted
+naive_bayes,0.609,0.609
+logistic_regression,0.6572,0.6574
+decision_tree,0.6225,0.6267
+random_forest,0.6568,0.6579
+gradient_boosting,0.6564,0.6569
