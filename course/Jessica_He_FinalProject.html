@@ -7517,13 +7517,11 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Predicting-Loan-Default-with-Lending-Club-Data"><strong>Predicting Loan Default with Lending Club Data</strong><a class="anchor-link" href="#Predicting-Loan-Default-with-Lending-Club-Data">¶</a></h1><p><strong>CIS 4321 Data Mining, Final Project</strong> · Jessica He</p>
+<h1 id="Predicting-Loan-Default-with-Lending-Club-Data"><strong>Predicting Loan Default with Lending Club Data</strong><a class="anchor-link" href="#Predicting-Loan-Default-with-Lending-Club-Data">¶</a></h1><p><strong>CIS 4321 Data Mining, Final Project</strong></p>
 <p>In this project we use real loan data from <strong>Lending Club</strong>, a peer-to-peer lending platform, to
 predict whether a 36-month loan will be <strong>charged off</strong> (the borrower stops paying). We only use
 information the lender has <strong>when the borrower applies</strong>, and at the end we turn the predictions
 into an <strong>approval policy</strong> and measure how much money it makes.</p>
-<p><strong>How to run this notebook:</strong> in Google Colab choose <em>Runtime &gt; Run all</em>. The data (about 18 MB)
-is downloaded automatically in Section 0. A full run takes about 10 to 13 minutes on a free Colab CPU runtime (6 minutes in a 2-core laptop test).</p>
 <h3 id="Contents"><strong>Contents</strong><a class="anchor-link" href="#Contents">¶</a></h3><ol start="0">
 <li>Setup</li>
 <li>Introduction and Business Problem</li>
@@ -7545,8 +7543,6 @@ is downloaded automatically in Section 0. A full run takes about 10 to 13 minute
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="0.-Setup"><strong>0. Setup</strong><a class="anchor-link" href="#0.-Setup">¶</a></h2><p><strong>Step 1: Import the Libraries</strong></p>
-<p>Task: Load the libraries we use for data handling and plotting. The scikit-learn imports come
-later, right before we first use them.</p>
 </div>
 </div>
 </div>
@@ -7558,52 +7554,23 @@ later, right before we first use them.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Importing Necessary Libraries</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a227cdb0">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Hide warnings that do not change any results</span>
-<span class="c1"># (some numpy builds print a false "overflow in matmul" warning; the os line passes this to parallel workers)</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s1">'.*encountered in matmul'</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">RuntimeWarning</span><span class="p">)</span>
 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PYTHONWARNINGS'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'ignore::RuntimeWarning,ignore::FutureWarning'</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b728111f">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Settings we use throughout the notebook</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 
 <span class="n">SEED</span> <span class="o">=</span> <span class="mi">42</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s1">'display.max_columns'</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 
-<span class="c1"># Colors: blue for fully paid loans, orange for defaults</span>
 <span class="n">PAID_COLOR</span> <span class="o">=</span> <span class="s1">'#257de0'</span>
 <span class="n">DEFAULT_COLOR</span> <span class="o">=</span> <span class="s1">'#f47230'</span>
 </pre></div>
@@ -7619,8 +7586,6 @@ later, right before we first use them.</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Step 2: Download the Data</strong></p>
-<p>Task: Download the prepared data files from the project's GitHub release. The original file is
-1.6 GB, which is too large for Colab, so we use a smaller copy (explained in Section 2).</p>
 </div>
 </div>
 </div>
@@ -7629,7 +7594,7 @@ later, right before we first use them.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Download the data files (skipped if they are already downloaded)</span>
@@ -7657,27 +7622,9 @@ later, right before we first use them.</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>lc_raw_sample.csv.gz is ready
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>lc_train.parquet is ready
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>lc_valid.parquet is ready
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>lc_test.parquet is ready
+lc_train.parquet is ready
+lc_valid.parquet is ready
+lc_test.parquet is ready
 </pre>
 </div>
 </div>
@@ -7774,8 +7721,7 @@ same cleaning steps were applied to the full file.</li>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="2.1-A-First-Look-at-the-Raw-Data"><strong>2.1 A First Look at the Raw Data</strong><a class="anchor-link" href="#2.1-A-First-Look-at-the-Raw-Data">¶</a></h3><p><strong>Step 1: Load the Raw Sample</strong></p>
-<p>Task: Load the 1,000-loan sample and look at its size and first rows.</p>
+<h3 id="2.1-A-First-Look-at-the-Raw-Data"><strong>2.1 A First Look at the Raw Data</strong><a class="anchor-link" href="#2.1-A-First-Look-at-the-Raw-Data">¶</a></h3>
 </div>
 </div>
 </div>
@@ -7784,11 +7730,11 @@ same cleaning steps were applied to the full file.</li>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Loading the Raw Sample</span>
-<span class="n">df_raw</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'course_data/lc_raw_sample.csv.gz'</span><span class="p">,</span> <span class="n">low_memory</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">df_raw</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'course_data/lc_raw_sample.csv.gz'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7799,11 +7745,10 @@ same cleaning steps were applied to the full file.</li>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Raw Sample Shape:"</span><span class="p">)</span>
-<span class="n">df_raw</span><span class="o">.</span><span class="n">shape</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df_raw</span><span class="o">.</span><span class="n">shape</span>
 </pre></div>
 </div>
 </div>
@@ -7813,15 +7758,8 @@ same cleaning steps were applied to the full file.</li>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Raw Sample Shape:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[4]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>(1000, 71)</pre>
 </div>
@@ -7833,11 +7771,10 @@ same cleaning steps were applied to the full file.</li>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">First 5 Rows:"</span><span class="p">)</span>
-<span class="n">df_raw</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df_raw</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -7847,16 +7784,8 @@ same cleaning steps were applied to the full file.</li>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-First 5 Rows:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8148,28 +8077,15 @@ First 5 Rows:
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=378f8332">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 2: Inspect the Data Types</strong></p>
-<p>Task: Check which columns are stored as text (<code>object</code>) and will need to be converted.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9d095381">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Dataset Info:"</span><span class="p">)</span>
-<span class="n">df_raw</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df_raw</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -8182,9 +8098,7 @@ First 5 Rows:
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-Dataset Info:
-&lt;class 'pandas.core.frame.DataFrame'&gt;
+<pre>&lt;class 'pandas.core.frame.DataFrame'&gt;
 RangeIndex: 1000 entries, 0 to 999
 Data columns (total 71 columns):
  #   Column                          Non-Null Count  Dtype  
@@ -8276,7 +8190,7 @@ memory usage: 554.8+ KB
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Observations</strong></p>
 <ul>
-<li>The raw sample has <strong>71 columns</strong>: 60 decimal numbers, 1 integer (<code>id</code>) and <strong>10 text (<code>object</code>)</strong> columns.</li>
+<li>The raw sample has <strong>71 columns</strong>: 60 decimal numbers, 1 integer (<code>id</code>) and 10 text (<code>object</code>) columns.</li>
 <li><code>term</code>, <code>emp_length</code>, <code>issue_d</code> and <code>earliest_cr_line</code> are numbers or dates stored as <strong>text</strong>, so we
 have to <strong>convert</strong> them before modeling (Section 3.1).</li>
 <li><code>mths_since_last_delinq</code> is filled for only 482 of 1,000 loans and <code>mths_since_last_record</code> for 165.
@@ -8285,27 +8199,15 @@ These gaps mostly mean <strong>"never happened"</strong>, not lost data.</li>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=566c4126">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 3: Check the Loan Status Values</strong></p>
-<p>Task: See which outcomes appear in <code>loan_status</code>, since this column becomes our target.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=49a88daa">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Loan Status Counts:"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Check the Loan Status Values</span>
 <span class="n">df_raw</span><span class="p">[</span><span class="s1">'loan_status'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -8316,16 +8218,8 @@ These gaps mostly mean <strong>"never happened"</strong>, not lost data.</li>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-Loan Status Counts:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[7]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>loan_status
 Fully Paid                                             480
@@ -8364,9 +8258,7 @@ will default, so we cannot use them to train or test a model.</li>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="2.2-The-Modeling-Dataset"><strong>2.2 The Modeling Dataset</strong><a class="anchor-link" href="#2.2-The-Modeling-Dataset">¶</a></h3><p><strong>Step 1: Load the Data</strong></p>
-<p>Task: Load the three files (one per group of issue years) and stack them into one DataFrame <code>df</code>.
-We will split them again by year in Section 4.</p>
+<h3 id="2.2-The-Modeling-Dataset"><strong>2.2 The Modeling Dataset</strong><a class="anchor-link" href="#2.2-The-Modeling-Dataset">¶</a></h3>
 </div>
 </div>
 </div>
@@ -8375,7 +8267,7 @@ We will split them again by year in Section 4.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Loading the Modeling Data</span>
@@ -8392,11 +8284,10 @@ We will split them again by year in Section 4.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Dataset Shape:"</span><span class="p">)</span>
-<span class="n">df</span><span class="o">.</span><span class="n">shape</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">shape</span>
 </pre></div>
 </div>
 </div>
@@ -8406,15 +8297,8 @@ We will split them again by year in Section 4.</p>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Dataset Shape:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>(621022, 31)</pre>
 </div>
@@ -8426,11 +8310,10 @@ We will split them again by year in Section 4.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">First 5 Rows:"</span><span class="p">)</span>
-<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -8440,16 +8323,8 @@ We will split them again by year in Section 4.</p>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-First 5 Rows:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8685,11 +8560,10 @@ First 5 Rows:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Dataset Info:"</span><span class="p">)</span>
-<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -8702,9 +8576,7 @@ First 5 Rows:
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-Dataset Info:
-&lt;class 'pandas.core.frame.DataFrame'&gt;
+<pre>&lt;class 'pandas.core.frame.DataFrame'&gt;
 RangeIndex: 621022 entries, 0 to 621021
 Data columns (total 31 columns):
  #   Column                   Non-Null Count   Dtype         
@@ -8752,11 +8624,10 @@ memory usage: 68.1 MB
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Summary Statistics:"</span><span class="p">)</span>
-<span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8766,16 +8637,8 @@ memory usage: 68.1 MB
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-Summary Statistics:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9107,27 +8970,15 @@ here for the <strong>benchmark</strong> and the <strong>profit</strong> calculat
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4e87e322">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 2: Check for Missing Values</strong></p>
-<p>Task: Count the missing values in each column.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2704ceae">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Missing Values Count in Each Column:"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Missing Values Count in Each Column</span>
 <span class="n">df</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -9138,16 +8989,8 @@ here for the <strong>benchmark</strong> and the <strong>profit</strong> calculat
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-Missing Values Count in Each Column:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[15]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>mths_since_last_record    520567
 mths_since_last_delinq    317522
@@ -9164,27 +9007,16 @@ dtype: int64</pre>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0ca7be32">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 3: Check for Duplicates</strong></p>
-<p>Task: Make sure no loan appears twice.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=30dfffbf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Duplicate Rows:"</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Check for Duplicates</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Duplicate Rows:"</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Duplicate Loan IDs:"</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </pre></div>
 </div>
@@ -9246,8 +9078,19 @@ useless when a new application arrives (Section 3.3).</li>
 ones that had already finished are mostly early defaults and early payoffs, so keeping them would
 distort the default rate. We only keep loans whose <strong>full 36-month term</strong> had ended.</li>
 </ol>
-<p><strong>Step 1: Spot Footer Rows</strong></p>
-<p>Task: Show how a footer row is detected. A real loan id converts to a number; a footer row becomes <code>NaN</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=md-split-26">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Spot the Footer Rows</strong></p>
+<p>We show how a footer row is detected. A real loan <code>id</code> converts to a number; a footer row
+becomes <code>NaN</code>.</p>
 </div>
 </div>
 </div>
@@ -9256,7 +9099,7 @@ distort the default rate. We only keep loans whose <strong>full 36-month term</s
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Three real ids from the sample plus one footer row from the original file</span>
@@ -9273,7 +9116,7 @@ distort the default rate. We only keep loans whose <strong>full 36-month term</s
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[17]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[15]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>0      9785323.0
 1     78558461.0
@@ -9284,27 +9127,16 @@ dtype: float64</pre>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d4f05593">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 2: Check Which Loans Have Finished</strong></p>
-<p>Task: Count, for each issue year in the sample, how many loans already have a final outcome.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=769cf0dd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Issue year and whether the loan has a final outcome</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Check Which Loans Have Finished</span>
+<span class="c1"># Issue year and whether the loan has a final outcome</span>
 <span class="n">sample_year</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df_raw</span><span class="p">[</span><span class="s1">'issue_d'</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">'%b-%Y'</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span>
 <span class="n">has_outcome</span> <span class="o">=</span> <span class="n">df_raw</span><span class="p">[</span><span class="s1">'loan_status'</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s1">'Fully Paid|Charged Off|Default'</span><span class="p">)</span>
 
@@ -9328,7 +9160,7 @@ Loans With and Without a Final Outcome, by Issue Year:
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9448,8 +9280,6 @@ payoffs</strong>, which gives a misleading default rate (<strong>survivorship bi
 <hr/>
 <h2 id="3.-Data-Preprocessing-and-EDA"><strong>3. Data Preprocessing and EDA</strong><a class="anchor-link" href="#3.-Data-Preprocessing-and-EDA">¶</a></h2><h3 id="3.1-Cleaning-the-Raw-Columns"><strong>3.1 Cleaning the Raw Columns</strong><a class="anchor-link" href="#3.1-Cleaning-the-Raw-Columns">¶</a></h3><p>These are the cleaning steps that turned the original file into our modeling data. We run them on
 the raw sample so we can check each step by eye.</p>
-<p><strong>Step 1: Convert <code>term</code> from Text to a Number</strong></p>
-<p>Task: <code>term</code> is stored as text like <code>" 36 months"</code>. We extract the number so we can filter on it.</p>
 </div>
 </div>
 </div>
@@ -9458,7 +9288,7 @@ the raw sample so we can check each step by eye.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Check the current values of term</span>
@@ -9473,7 +9303,7 @@ the raw sample so we can check each step by eye.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[19]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[17]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>array([' 36 months', ' 60 months'], dtype=object)</pre>
 </div>
@@ -9485,7 +9315,7 @@ the raw sample so we can check each step by eye.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Convert term from text to a number</span>
@@ -9501,7 +9331,7 @@ the raw sample so we can check each step by eye.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>term_months
 36    705
@@ -9511,25 +9341,12 @@ Name: count, dtype: int64</pre>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4f3e9498">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 2: Convert Employment Length to Years</strong></p>
-<p>Task: <code>emp_length</code> has values like <code>"10+ years"</code> and <code>"&lt; 1 year"</code>. We map <code>"&lt; 1 year"</code> to 0 first,
-because extracting the digit would otherwise give 1.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d26a6483">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Check the current values of emp_length</span>
@@ -9544,7 +9361,7 @@ because extracting the digit would otherwise give 1.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[21]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[19]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>array(['10+ years', '9 years', '2 years', '&lt; 1 year', '8 years',
        '7 years', '6 years', nan, '4 years', '1 year', '5 years',
@@ -9558,7 +9375,7 @@ because extracting the digit would otherwise give 1.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Convert emp_length to a number of years</span>
@@ -9575,7 +9392,7 @@ because extracting the digit would otherwise give 1.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[22]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9667,25 +9484,12 @@ because extracting the digit would otherwise give 1.</p>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1fa35019">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 3: Convert the Dates</strong></p>
-<p>Task: <code>issue_d</code> and <code>earliest_cr_line</code> are text like <code>"Dec-2015"</code>. We convert them to real dates so
-we can compare them and measure time between them.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=94c832f8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Convert month-year text to dates</span>
@@ -9702,7 +9506,7 @@ we can compare them and measure time between them.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[23]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[21]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9771,35 +9575,15 @@ we can compare them and measure time between them.</p>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8720d79c">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 4: Merge Rare Home Ownership Values</strong></p>
-<p>Task: <code>ANY</code>, <code>NONE</code> and <code>OTHER</code> are very rare. We merge them into one group, <code>OTHER</code>, so the model
-does not have to learn from a handful of loans.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=20859466">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=grWnhLWd0lCI">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Before:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
-
-<span class="c1"># Merge the rare values into OTHER</span>
-<span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">({</span><span class="s1">'ANY'</span><span class="p">:</span> <span class="s1">'OTHER'</span><span class="p">,</span> <span class="s1">'NONE'</span><span class="p">:</span> <span class="s1">'OTHER'</span><span class="p">})</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">After:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -9809,40 +9593,75 @@ does not have to learn from a handful of loans.</p>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Before:
-home_ownership
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[22]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>home_ownership
 MORTGAGE    504
 RENT        390
 OWN         104
 ANY           1
 OTHER         1
-Name: count, dtype: int64
-
-After:
-home_ownership
+Name: count, dtype: int64</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=20859466">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Merge the rare values into OTHER</span>
+<span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">({</span><span class="s1">'ANY'</span><span class="p">:</span> <span class="s1">'OTHER'</span><span class="p">,</span> <span class="s1">'NONE'</span><span class="p">:</span> <span class="s1">'OTHER'</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=iLkeID9C0wfV">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">df_raw</span><span class="p">[</span><span class="s1">'home_ownership'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[24]:</div>
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>home_ownership
 MORTGAGE    504
 RENT        390
 OWN         104
 OTHER         2
-Name: count, dtype: int64
-</pre>
+Name: count, dtype: int64</pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ca62793b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=md-split-39">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 5: Set Impossible Values to Missing</strong></p>
-<p>Task: A debt-to-income ratio below 0 or above 100, or an income of 0, cannot be real. We set those
-values to <code>NaN</code> so they are treated as unknown, not as extreme values.</p>
+<p><strong>Find Impossible Values</strong></p>
+<p>A debt-to-income ratio below 0 or above 100, or an income of 0, cannot be real.</p>
 </div>
 </div>
 </div>
@@ -9894,19 +9713,6 @@ Impossible income values: 0
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1851df1f">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 6: Create the Target Variable</strong></p>
-<p>Task: Map each <code>loan_status</code> to 1 (default) or 0 (fully paid). Statuses that are not in the map,
-like <code>Current</code>, become <code>NaN</code> because they have no final outcome yet.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c3abf03d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -9915,7 +9721,8 @@ like <code>Current</code>, become <code>NaN</code> because they have no final ou
 <div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># 1 = charged off or default, 0 = fully paid</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Create the Target Variable</span>
+<span class="c1"># 1 = charged off or default, 0 = fully paid</span>
 <span class="n">target_map</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s1">'Charged Off'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
     <span class="s1">'Default'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
@@ -9947,14 +9754,14 @@ Name: count, dtype: int64</pre>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1f7ef339">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=md-split-43">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 7: Keep Only Finished 36-Month Loans</strong></p>
-<p>Task: Keep 36-month loans whose last payment date (issue date + 36 months) is on or before the
+<p><strong>Keep Only Finished 36-Month Loans</strong></p>
+<p>We keep 36-month loans whose last payment date (issue date + 36 months) is on or before the
 data snapshot (December 2018), and that have a final outcome.</p>
 </div>
 </div>
@@ -10025,8 +9832,6 @@ values are <strong>missing</strong> instead of looking like extreme borrowers.</
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="3.2-Creating-the-Target-and-New-Features"><strong>3.2 Creating the Target and New Features</strong><a class="anchor-link" href="#3.2-Creating-the-Target-and-New-Features">¶</a></h3><p>Now we work with the full modeling data <code>df</code>.</p>
-<p><strong>Step 1: Create the Target</strong></p>
-<p>Task: Apply the same <code>target_map</code> to all 621,022 loans.</p>
 </div>
 </div>
 </div>
@@ -10070,15 +9875,15 @@ Name: count, dtype: int64</pre>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=070909eb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=md-split-48">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 2: Add Missing-Value Flags</strong></p>
-<p>Task: Some missing values carry information. <code>mths_since_last_delinq</code> is empty when the borrower has
-<strong>never</strong> been delinquent, which is good news. We add a 0/1 flag for this before the missing value
+<p><strong>Add Missing-Value Flags</strong></p>
+<p>Some missing values carry information. <code>mths_since_last_delinq</code> is empty when the borrower has
+never been delinquent, which is good news. We add a 0/1 flag for this before the missing value
 is filled in later, so the model does not lose that signal.</p>
 </div>
 </div>
@@ -10116,20 +9921,6 @@ dtype: float64</pre>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b6124d36">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 3: Create New Features</strong></p>
-<p>Task: Ratios put amounts in context: a $20,000 loan means something different at $40,000 and at
-$200,000 of income. Credit history length is measured <strong>at the issue date</strong>, which is what the
-lender saw.</p>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=6da0b828">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -10138,7 +9929,9 @@ lender saw.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [31]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Average of the FICO range the borrower falls in</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Create New Features</span>
+
+<span class="c1"># Average of the FICO range the borrower falls in</span>
 <span class="n">df</span><span class="p">[</span><span class="s1">'fico_mid'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'fico_range_low'</span><span class="p">]</span> <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s1">'fico_range_high'</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
 
 <span class="c1"># Months between the first credit line and the loan's issue date</span>
@@ -10174,7 +9967,7 @@ lender saw.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [33]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Summary of the New Features:"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Summary of the New Features</span>
 <span class="n">df</span><span class="p">[[</span><span class="s1">'fico_mid'</span><span class="p">,</span> <span class="s1">'credit_history_months'</span><span class="p">,</span> <span class="s1">'loan_to_income'</span><span class="p">,</span> <span class="s1">'revol_bal_to_income'</span><span class="p">,</span>
     <span class="s1">'open_to_total_acc'</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
@@ -10186,14 +9979,6 @@ lender saw.</p>
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-Summary of the New Features:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[33]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
@@ -10316,8 +10101,6 @@ most borrowers and are worth giving to the model.</li>
 <h3 id="3.3-Feature-Selection-and-the-Leakage-Check"><strong>3.3 Feature Selection and the Leakage Check</strong><a class="anchor-link" href="#3.3-Feature-Selection-and-the-Leakage-Check">¶</a></h3><p>We reviewed all 151 columns with one question: <strong>could the lender see this value when deciding to
 approve the loan?</strong> If not, using it would be <strong>data leakage</strong>: the model would learn from the
 outcome itself and look much better in testing than it could ever be in real life.</p>
-<p><strong>Step 1: List the Columns We Drop Because of Leakage</strong></p>
-<p>Task: Print the post-issue columns, grouped by what they record.</p>
 </div>
 </div>
 </div>
@@ -10329,7 +10112,8 @@ outcome itself and look much better in testing than it could ever be in real lif
 <div class="jp-InputPrompt jp-InputArea-prompt">In [34]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Columns recorded AFTER the loan was issued, grouped by type</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># List the Columns We Drop Because of Leakage</span>
+<span class="c1"># Columns recorded AFTER the loan was issued, grouped by type</span>
 <span class="n">leakage_columns</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s1">'Payments and balances (recorded while the loan is being repaid)'</span><span class="p">:</span> <span class="p">[</span>
         <span class="s1">'total_pymnt'</span><span class="p">,</span> <span class="s1">'total_pymnt_inv'</span><span class="p">,</span> <span class="s1">'total_rec_prncp'</span><span class="p">,</span> <span class="s1">'total_rec_int'</span><span class="p">,</span> <span class="s1">'total_rec_late_fee'</span><span class="p">,</span>
@@ -10394,7 +10178,7 @@ Investor funding (set after the application was listed) - 2 columns
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Three of these columns (<code>total_pymnt</code>, <code>funded_amnt</code>, <code>collection_recovery_fee</code>) stay in our data,
 but <strong>only</strong> to measure realized profit in Section 6. They are never given to a model.</p>
-<p><strong>Step 2: Other Columns We Leave Out</strong></p>
+<p><strong>Other Columns We Leave Out</strong></p>
 <ul>
 <li><strong><code>grade</code>, <code>sub_grade</code>, <code>int_rate</code>:</strong> Lending Club's own risk model. We keep them only as a
 <strong>benchmark</strong> to compare against, not as inputs.</li>
@@ -10404,9 +10188,6 @@ but <strong>only</strong> to measure realized profit in Section 6. They are neve
 training data they are mostly empty, so a missing value would mostly tell the model the issue year
 rather than the borrower's risk.</li>
 </ul>
-<p><strong>Step 3: Define the Final Feature Lists</strong></p>
-<p>Task: Write down the numeric and categorical features the models will use, and check that none of
-them is a leakage column.</p>
 </div>
 </div>
 </div>
@@ -10418,7 +10199,8 @@ them is a leakage column.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [35]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Numeric features (including the three 0/1 flags)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Define the Final Feature Lists</span>
+<span class="c1"># Numeric features (including the three 0/1 flags)</span>
 <span class="n">num_features</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'loan_amnt'</span><span class="p">,</span> <span class="s1">'annual_inc'</span><span class="p">,</span> <span class="s1">'dti'</span><span class="p">,</span> <span class="s1">'emp_length_years'</span><span class="p">,</span> <span class="s1">'delinq_2yrs'</span><span class="p">,</span> <span class="s1">'fico_mid'</span><span class="p">,</span>
                 <span class="s1">'inq_last_6mths'</span><span class="p">,</span> <span class="s1">'mths_since_last_delinq'</span><span class="p">,</span> <span class="s1">'mths_since_last_record'</span><span class="p">,</span> <span class="s1">'open_acc'</span><span class="p">,</span>
                 <span class="s1">'pub_rec'</span><span class="p">,</span> <span class="s1">'revol_bal'</span><span class="p">,</span> <span class="s1">'revol_util'</span><span class="p">,</span> <span class="s1">'total_acc'</span><span class="p">,</span> <span class="s1">'pub_rec_bankruptcies'</span><span class="p">,</span>
@@ -11054,7 +10836,7 @@ incomes and balances. The last row shows each feature's correlation with default
 <div class="jp-InputPrompt jp-InputArea-prompt">In [46]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Correlation With Default:"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Correlation With Default</span>
 <span class="n">corr</span><span class="p">[</span><span class="s1">'default'</span><span class="p">]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s1">'default'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -11065,13 +10847,6 @@ incomes and balances. The last row shows each feature's correlation with default
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Correlation With Default:
-</pre>
-</div>
-</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[46]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
@@ -11125,8 +10900,6 @@ credit limit tend to have better scores.</li>
 <strong>Q3 + 1.5 x IQR</strong>, where <strong>IQR = Q3 - Q1</strong>. Here we only <em>look</em> at the outliers in the training
 years (2007 to 2013). We treat them in Section 4.2, after the split, so that the fences come from the
 training data only.</p>
-<p><strong>Step 1: Measure Skewness and Outliers</strong></p>
-<p>Task: For each numeric column, compute the skewness and the share of values outside Tukey's fences.</p>
 </div>
 </div>
 </div>
@@ -11138,7 +10911,7 @@ training data only.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [47]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Training years only</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Measure Skewness and Outliers: Training years only</span>
 <span class="n">df_train_years</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s1">'issue_year'</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">2013</span><span class="p">]</span>
 
 <span class="n">outlier_columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'loan_amnt'</span><span class="p">,</span> <span class="s1">'annual_inc'</span><span class="p">,</span> <span class="s1">'dti'</span><span class="p">,</span> <span class="s1">'delinq_2yrs'</span><span class="p">,</span> <span class="s1">'fico_mid'</span><span class="p">,</span> <span class="s1">'inq_last_6mths'</span><span class="p">,</span>
@@ -11984,8 +11757,7 @@ fence has any effect.</li>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="4.3-Preprocessing-With-ColumnTransformer-and-Pipeline"><strong>4.3 Preprocessing With ColumnTransformer and Pipeline</strong><a class="anchor-link" href="#4.3-Preprocessing-With-ColumnTransformer-and-Pipeline">¶</a></h3><p><strong>Step 1: Create X and y for Each Set</strong></p>
-<p>Task: Separate the features (<code>X</code>) from the target (<code>y</code>).</p>
+<h3 id="4.3-Preprocessing-With-ColumnTransformer-and-Pipeline"><strong>4.3 Preprocessing With ColumnTransformer and Pipeline</strong><a class="anchor-link" href="#4.3-Preprocessing-With-ColumnTransformer-and-Pipeline">¶</a></h3>
 </div>
 </div>
 </div>
@@ -12044,7 +11816,7 @@ fence has any effect.</li>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Step 2: Build the Preprocessor</strong></p>
+<p><strong>Build the Preprocessor</strong></p>
 <p>A <code>ColumnTransformer</code> applies different steps to different columns:</p>
 <ul>
 <li><strong>Numeric features:</strong> fill missing values with the <strong>median</strong> (robust to skew), then <strong>standardize</strong>.</li>
@@ -17671,7 +17443,7 @@ Learning Research, 12, 2825-2830. Documentation: <a href="https://scikit-learn.o
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Run time: 4.1 minutes
+<pre>Run time: 4.2 minutes
 </pre>
 </div>
 </div>

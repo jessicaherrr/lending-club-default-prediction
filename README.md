@@ -2,104 +2,146 @@
 
 [![CI](https://github.com/jessicaherrr/lending-club-default-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/jessicaherrr/lending-club-default-prediction/actions/workflows/ci.yml)
 
-This project predicts whether a 36-month Lending Club loan will default (**Charged Off = 1,
-Fully Paid = 0**) using **only information available when the borrower applies**. It then turns
-the predicted probability of default (PD) into an approval cutoff chosen on realized profit.
+We predict whether a 36-month Lending Club loan will be charged off, using only the information
+the lender has when the borrower applies. We then turn the predicted probability of default (PD)
+into an approval policy and measure what it does to realized profit.
 
-## Key findings
+## Business Problem
 
-* **The model separates risk clearly.** Borrowers in the riskiest 10% default 7 times as
-  often as the safest 10% (28.1% vs. 4.1%).
-* **The best approval policy depends on the cost of capital.** When funding is free,
-  approving every applicant earns the most, because Lending Club's interest rates already
-  cover expected losses. At a 5% yearly funding cost, declining the riskiest 24% of
-  applicants cuts the loss by $32.7M.
-* **The main risk drivers are intuitive.** Lower FICO, small-business loans, recent credit
-  inquiries, high card utilization and high debt-to-income all raise default risk.
-* **There is a clear path to a better model.** It trails Lending Club's own grade
-  (AUC 0.655 vs. 0.679) because newer credit-bureau fields were left out; adding them
-  closes most of the gap.
+Every application ends in approve or decline. Approving a borrower who stops paying loses most of
+the remaining balance, and declining one who would have paid gives up the interest. About 1 in 7
+finished 36-month loans in this data was charged off, so where the cutoff sits is worth millions
+of dollars.
+
+**Stakeholders**
+
+* **Credit risk team:** needs a risk score and a cutoff to approve or decline applications.
+* **Investors who fund the loans:** need expected losses priced correctly so returns stay positive.
+* **Borrowers:** deserve fair decisions that do not depend on where they live.
+* **Regulators:** require decisions that can be explained and that avoid proxies for protected groups.
+
+**Questions**
+
+* **Q1.** Using only information available at application, can we predict which 36-month loans will default?
+* **Q2.** Which borrower characteristics drive default risk?
+* **Q3.** What approval policy maximizes profit, and how does it depend on the cost of capital?
+
+## Answers at a Glance
+
+**Q1. Yes, with moderate accuracy.** On 2015 loans the model never saw, ROC-AUC is 0.655, the same
+level as training (0.664) and validation (0.655). The riskiest 10% of borrowers default at 28.1%,
+about 7 times the safest 10% (4.1%).
+
+**Q2. Small-business loans, low FICO, recent inquiries and high leverage.** Small-business loans have
+2.15 times the odds of default, and one standard deviation of FICO lowers the odds by about a third.
+More inquiries, a higher loan-to-income ratio, card utilization and debt-to-income all raise risk.
+
+**Q3. It depends on the cost of capital.** With free capital, approving everyone earns the most
+(\$230.3M on 2015 loans), because Lending Club's rates already cover expected losses. At a 1% fee and
+5% yearly funding cost, the cutoff chosen on 2014 approves 76% of 2015 loans and cuts the loss from
+\$80.2M to \$47.5M.
 
 ![Default rate by predicted-risk decile on the 2015 test year](reports/figures/06_lift_test.png)
 
 ## Data
 
-Lending Club accepted loans from 2007 to 2018 (about 2.26M loans, 151 columns), from Kaggle:
-[wordsforthewise/lending-club](https://www.kaggle.com/datasets/wordsforthewise/lending-club).
-The raw file (1.6 GB) is not included in this repository. Download
-`accepted_2007_to_2018Q4.csv` into `data/raw/` to rerun the pipeline.
+* **Source:** Lending Club accepted loans 2007 to 2018 Q4, on Kaggle as
+  [wordsforthewise/lending-club](https://www.kaggle.com/datasets/wordsforthewise/lending-club).
+  2,260,668 loans, 151 columns, 1.6 GB. The raw file is not in this repository; put
+  `accepted_2007_to_2018Q4.csv` in `data/raw/` to rerun the pipeline.
+* **Scope:** 621,022 finished 36-month loans issued from 2007 to 2015 (13.9% default).
+* **Target:**
 
-## Results on the 2015 test year
+| `loan_status` | `default` |
+| --- | --- |
+| Fully Paid, Does not meet the credit policy. Status:Fully Paid | 0 |
+| Charged Off, Default, Does not meet the credit policy. Status:Charged Off | 1 |
+| Current, Late, In Grace Period (no final outcome) | dropped |
+
+**Data quality issues**
+
+1. **Footer rows:** 33 rows of summary text left over from stacking 16 quarterly files. Their `id` is not a number, so we drop them.
+2. **Invalid values:** 1,668 incomes of 0 and 2,563 debt-to-income ratios outside 0 to 100, set to missing.
+3. **Leakage columns:** 42 of the 151 columns are recorded after the loan was issued (payments, recoveries, later credit pulls).
+4. **Survivorship bias:** most loans issued after 2015 were still running at the December 2018 snapshot, so we keep only loans whose full term had ended.
+
+## Approach
+
+**Leakage check.** Every column has a decision and a reason in
+[`reports/leakage_audit.csv`](reports/leakage_audit.csv), and training stops if any feature, or any raw
+column a feature is built from, is recorded after the loan was issued.
+
+**Time split.**
+
+| Set | Issue years | Loans | Default rate |
+| --- | --- | --- | --- |
+| Train | 2007 to 2013 | 175,426 | 12.6% |
+| Validate | 2014 | 162,570 | 13.7% |
+| Test | 2015 | 283,026 | 14.9% |
+
+A random 80/20 split would let the model learn from the same years it is tested on, which a lender
+never gets, and would hide the upward drift in default rates.
+
+**Preprocessing.** One scikit-learn pipeline, fit on training data only and refit inside every
+cross-validation fold: median imputation, log1p for skewed amounts, clipping at Tukey's outer fences
+(k = 3), standardization, 0/1 flags for informative missing values, and one-hot encoding of purpose,
+home ownership and income verification.
+
+**Models.** Five models, each tuned with GridSearchCV on expanding yearly folds. Rule: take the best
+validation AUC, but if a simpler model is within 0.01, choose the simpler one.
+
+| Model | Validation AUC | Train-valid gap |
+| --- | --- | --- |
+| Naive Bayes | 0.608 | 0.012 |
+| Logistic regression | 0.654 | 0.011 |
+| Decision tree | 0.624 | 0.023 |
+| Random forest | 0.657 | 0.089 |
+| Gradient boosting | 0.660 | 0.031 |
+
+Logistic regression is within 0.006 of gradient boosting, has the smallest train-valid gap, and every
+coefficient reads as an odds ratio, so it is the final model (L1 penalty, balanced class weights).
+Isotonic calibration on 2014 then moves its validation AUC from 0.654 to 0.655.
+
+## Results
+
+Scored once on the 2015 test year:
 
 | Metric | Value |
 | --- | --- |
-| Loans in scope | 621,022 matured 36-month loans: train 2007 to 2013 (175k), validate 2014 (163k), test 2015 (283k) |
-| Final model | Logistic regression with an L1 penalty, `class_weight="balanced"`, isotonic calibration |
-| ROC-AUC | **0.655** (95% bootstrap CI 0.652 to 0.658); train 0.664, validation 0.655 |
-| KS / PR-AUC / Brier | 0.223 / 0.231 / 0.122 (a no-skill model scores a Brier of 0.127) |
-| Lift | The riskiest decile defaults at 28.1% and the safest at 4.1% (overall 14.9%) |
-| Benchmark | Lending Club's own sub-grade reaches ROC-AUC 0.679 on the same loans |
-| Profit, base case | Approving everyone is optimal. The break-even PD is 0.31, and Lending Club's rates make every risk decile profitable |
-| Profit, 1% fee + 5%/yr funding | Both policies lose money; the cutoff from 2014 approves 76% of 2015 loans and cuts the loss from $80.2M to $47.5M |
+| ROC-AUC | 0.655 (95% bootstrap CI 0.652 to 0.658) |
+| KS | 0.223 |
+| PR-AUC | 0.231 (default rate 0.149) |
+| Brier score | 0.122 (no-skill 0.127) |
+| Benchmark: Lending Club sub-grade | ROC-AUC 0.679 |
 
-The cutoff only starts to matter once capital has a cost: at 5% yearly funding, the 2014 cutoff
-approves 76% of 2015 loans and cuts the loss from $80.2M to $47.5M.
+The sub-grade is better because Lending Club also uses newer credit bureau fields that we left out
+(see Next Steps).
+
+**Profit.** On 2014 loans a fully paid loan earned \$1,977 on average and a default lost \$4,339, so
+the break-even PD is 0.31. Even the riskiest decile defaults below that, so with zero funding cost
+approving everyone is the best policy (\$230.3M on 2015). The cutoff only starts to matter once capital
+has a cost: at 5% yearly funding, the 2014 cutoff approves 76% of 2015 loans and cuts the loss from
+\$80.2M to \$47.5M.
 
 ![Approval rate and profit gain over approving everyone, by funding cost](reports/figures/07_sensitivity.png)
 
 *Left: share of 2015 loans approved by the cutoff chosen on 2014. Right: 2015 profit compared with
 approving everyone. Every scenario except the base case includes a 1% servicing fee.*
 
-**Why this model.** Gradient boosting had the best validation AUC (0.660), but logistic regression
-(0.654) was within the 0.01 tolerance, so the simpler model was chosen. Its AUC barely moves
-across years (0.664 train, 0.655 validation, 0.655 test), every coefficient reads as an odds
-ratio, and the full model is 43 coefficients you can audit by hand.
+## Recommendations
 
-## Pipeline
+1. **Set the approval cutoff by funding cost:** approve everyone who passes Lending Club's screening when capital is cheap, and decline the riskiest applicants at 3% to 5% a year.
+2. **Retrain and re-pick the cutoff every year** on the latest finished loans, because default rates change with the economy.
+3. **Add the credit bureau fields in the next version**, trained on loans from 2012 on; in step 05 they raised validation AUC by about 0.02.
 
-The code is split into one script per data mining step. Each script runs on its own, reads the
-previous step's output from `data/processed/`, and writes tables and figures to `reports/`.
-Paths, years, feature lists, model grids and cost assumptions all live in
-[`config.yaml`](config.yaml), so nothing is hard-coded in the scripts.
+## Limitations
 
-```text
-raw CSV (1.6 GB, 151 columns)
-  01  load and audit       profile every column, label each one as feature / target / benchmark /
-                           eval-only / drop, load the 71 kept columns with compact dtypes
-  02  clean and target     parse text fields, set invalid values to missing, map loan status to 0/1,
-                           keep only loans whose 36-month term ended before the snapshot
-  03  EDA                  default rate by year, grade and purpose; distributions; correlations
-                           (train and validation years only)
-  04  features and split   derived features, split by issue year: 2007 to 2013 / 2014 / 2015
-  05  train models         5 models, GridSearchCV on yearly folds, pick on 2014 AUC, calibrate
-  06  evaluate             score 2015 once: AUC with CI, KS, calibration, lift, partial dependence
-  07  business decision    profit curve, cutoff picked on 2014, policy comparison, cost sensitivity
-```
+* Only funded loans are observed. Rejected applicants are missing, so the model learns from borrowers Lending Club had already screened.
+* Default rates drift upward, so a model calibrated on 2014 underestimates 2015 (13.4% predicted against 14.9% observed).
+* Profit ignores the time value of money and prepayment timing, and funding cost is approximated as an annual rate times 1.5 years.
+* Only 36-month loans issued up to 2015 can be evaluated; later loans had not finished by the snapshot.
 
-Inside step 05 every model shares the same scikit-learn preprocessing. It is fit on the training
-fold only and refit in every cross-validation fold:
-
-| Column type | Steps |
-| --- | --- |
-| Skewed amounts (income, revolving balance, balance-to-income) | median impute, log1p, Tukey clip, standardize |
-| Other numeric (16 columns) | median impute, Tukey clip, standardize |
-| Missing-value flags (3 columns) | pass through |
-| Categorical (purpose, home ownership, income verification) | one-hot encode, levels with fewer than 200 loans grouped |
-
-## Design choices
-
-* **The leakage audit lives in the config.** All 151 columns are listed in `config.yaml` with a
-  decision and a reason. Step 01 fails if the file has a column the audit does not cover. Step 05
-  fails if any feature, or any raw column a feature is built from, is recorded after the loan was
-  issued. `zip_code` and `addr_state` are excluded for fairness.
-* **Validation follows time.** Loans are split by issue year, never at random. Only loans whose
-  full term ended before the snapshot are kept, which avoids survivorship bias. Hyperparameters are
-  tuned on expanding yearly folds, and the test year is scored once.
-* **Assumptions are checked against the data.** For example, `total_pymnt` already includes
-  recoveries for all 68,192 loans that had a recovery, so the profit formula does not count them
-  twice (`reports/02_assumptions.csv`).
-
-## How to run
+## How to Run
 
 ```bash
 pip install -r requirements.txt
@@ -108,7 +150,8 @@ make all     # steps 01 to 07, about 6 minutes on a 10-core laptop
 make test    # leakage guard and time-split tests
 ```
 
-You can also run a single step, for example `python src/03_eda.py`.
+You can also run a single step, for example `python src/03_eda.py`. Paths, years, feature lists,
+model grids and cost assumptions all live in [`config.yaml`](config.yaml).
 
 | Step | Script | Main outputs |
 | --- | --- | --- |
@@ -121,16 +164,16 @@ You can also run a single step, for example `python src/03_eda.py`.
 | 07 | `src/07_business_decision.py` | `reports/07_policy_comparison.csv`, `reports/07_sensitivity.csv` |
 
 **Notebook.** [`notebooks/final_project.ipynb`](notebooks/final_project.ipynb) walks through the
-results in the order of the data mining process, from business understanding to limitations. It
-only reads `reports/`, which is committed, so it runs in Google Colab without the raw file.
+results. It only reads `reports/`, which is committed, so it runs in Google Colab without the raw file.
 
-## Course version
+## Course Version
 
-`course/` contains a self-contained version of this analysis written for a data mining
-course. It downloads the prepared data from the `data-v1` release and runs end to end in
-Google Colab.
+`course/` contains a self-contained version of this analysis written for a data mining course
+([open in Colab](https://colab.research.google.com/github/jessicaherrr/lending-club-default-prediction/blob/main/course/Jessica_He_FinalProject.ipynb)).
+It downloads the prepared data from the `data-v1` release and runs end to end in Google Colab. Its
+numbers differ slightly from the pipeline because tuning uses a 30% sample and `TimeSeriesSplit`.
 
-## Repository layout
+## Repository Layout
 
 ```text
 config.yaml                 paths, split years, column audit, features, model grids, costs
@@ -144,18 +187,7 @@ reports/                    tables, JSON summaries and figures written by the st
 data/, models/              not committed (large, rebuilt by the scripts)
 ```
 
-## Limitations
-
-* We only observe **funded** loans. Rejected applicants are missing, so the model learns from a
-  population Lending Club had already screened. Reject inference is out of scope.
-* Default rates drift upward (12.6% for 2007 to 2013, 13.7% in 2014, 14.9% in 2015). A model
-  calibrated on 2014 therefore underestimates 2015 (13.4% predicted against 14.9% observed).
-* Profit ignores the time value of money and prepayment timing. The sensitivity analysis
-  approximates funding cost as an annual rate times 1.5 years of average balance.
-* Only 36-month loans are modeled. 60-month loans issued from 2016 on had not matured by the
-  snapshot.
-
-## Next steps
+## Next Steps
 
 * **v2 with bureau fields.** Retrain on a 2012+ window where the 37 bureau fields are populated,
   which the experiment suggests is worth about +0.020 AUC.
