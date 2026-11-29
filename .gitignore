@@ -3,6 +3,9 @@
 data/
 models/
 
+# Personal study notes, kept locally only.
+docs/
+
 # reports/ (CSV, JSON and PNG, under 2 MB) is committed on purpose: the notebook reads it,
 # so it runs in Google Colab without the raw file.
 
