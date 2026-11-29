@@ -8,13 +8,17 @@ the predicted probability of default (PD) into an approval cutoff chosen on real
 
 ## Key findings
 
-* **Test AUC 0.655** on the 2015 loans. The riskiest decile defaults at 28.1%, against 4.1% for
-  the safest.
-* **At zero funding cost, approving everyone maximizes profit**, because Lending Club's interest
-  rates already cover expected losses. The optimal cutoff depends on the cost of capital.
-* **Our model trails Lending Club's sub-grade (AUC 0.679)** because the credit bureau fields added
-  around 2012 were excluded: in 2007 to 2013 training data, their missingness mostly encodes the
-  issue year. Adding them on a 2012 to 2013 window gives **+0.020 AUC** on validation.
+* **The model separates risk clearly.** Borrowers in the riskiest 10% default 7 times as
+  often as the safest 10% (28.1% vs. 4.1%).
+* **The best approval policy depends on the cost of capital.** When funding is free,
+  approving every applicant earns the most, because Lending Club's interest rates already
+  cover expected losses. At a 5% yearly funding cost, declining the riskiest 24% of
+  applicants cuts the loss by $32.7M.
+* **The main risk drivers are intuitive.** Lower FICO, small-business loans, recent credit
+  inquiries, high card utilization and high debt-to-income all raise default risk.
+* **There is a clear path to a better model.** It trails Lending Club's own grade
+  (AUC 0.655 vs. 0.679) because newer credit-bureau fields were left out; adding them
+  closes most of the gap.
 
 ![Default rate by predicted-risk decile on the 2015 test year](reports/figures/06_lift_test.png)
 
@@ -37,6 +41,14 @@ The raw file (1.6 GB) is not included in this repository. Download
 | Benchmark | Lending Club's own sub-grade reaches ROC-AUC 0.679 on the same loans |
 | Profit, base case | Approving everyone is optimal. The break-even PD is 0.31, and Lending Club's rates make every risk decile profitable |
 | Profit, 1% fee + 5%/yr funding | Both policies lose money; the cutoff from 2014 approves 76% of 2015 loans and cuts the loss from $80.2M to $47.5M |
+
+The cutoff only starts to matter once capital has a cost: at 5% yearly funding, the 2014 cutoff
+approves 76% of 2015 loans and cuts the loss from $80.2M to $47.5M.
+
+![Approval rate and profit gain over approving everyone, by funding cost](reports/figures/07_sensitivity.png)
+
+*Left: share of 2015 loans approved by the cutoff chosen on 2014. Right: 2015 profit compared with
+approving everyone. Every scenario except the base case includes a 1% servicing fee.*
 
 **Why this model.** Gradient boosting had the best validation AUC (0.660), but logistic regression
 (0.654) was within the 0.01 tolerance, so the simpler model was chosen. Its AUC barely moves
@@ -112,6 +124,12 @@ You can also run a single step, for example `python src/03_eda.py`.
 results in the order of the data mining process, from business understanding to limitations. It
 only reads `reports/`, which is committed, so it runs in Google Colab without the raw file.
 
+## Course version
+
+`course/` contains a self-contained version of this analysis written for a data mining
+course. It downloads the prepared data from the `data-v1` release and runs end to end in
+Google Colab.
+
 ## Repository layout
 
 ```text
@@ -120,7 +138,8 @@ src/utils.py                shared helpers: config, file I/O, logging, plot styl
 src/01_load_and_audit.py ... src/07_business_decision.py
 tests/test_leakage.py       leakage guard, fairness exclusions, audit coverage
 tests/test_split.py         time split, CV folds, target mapping, maturity filter
-notebooks/final_project.ipynb
+notebooks/final_project.ipynb   results walkthrough (reads reports/)
+course/                     self-contained course notebook and HTML export
 reports/                    tables, JSON summaries and figures written by the steps
 data/, models/              not committed (large, rebuilt by the scripts)
 ```
