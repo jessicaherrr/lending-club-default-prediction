@@ -34,7 +34,8 @@ about 7 times the safest 10% (4.1%).
 
 **Q2. Small-business loans, low FICO, recent inquiries and high leverage.** Small-business loans have
 2.15 times the odds of default, and one standard deviation of FICO lowers the odds by about a third.
-More inquiries, a higher loan-to-income ratio, card utilization and debt-to-income all raise risk.
+More inquiries and a higher loan-to-income ratio, card utilization and
+debt-to-income all raise risk.
 
 **Q3. It depends on the cost of capital.** With free capital, approving everyone earns the most
 (\$230.3M on 2015 loans), because Lending Club's rates already cover expected losses. At a 1% fee and
@@ -102,6 +103,12 @@ Logistic regression is within 0.006 of gradient boosting, has the smallest train
 coefficient reads as an odds ratio, so it is the final model (L1 penalty, balanced class weights).
 Isotonic calibration on 2014 then moves its validation AUC from 0.654 to 0.655.
 
+## Design Choices
+
+* **Leakage audit in `config.yaml`:** all 151 columns have a decision and a reason; steps 01 and 05 fail if a post-issue column becomes a feature.
+* **Fairness:** `zip_code` and `addr_state` are excluded.
+* **Assumptions are checked against the data:** for example, `total_pymnt` already includes recoveries for all 68,192 loans with a recovery, so profit does not count them twice.
+
 ## Results
 
 Scored once on the 2015 test year:
@@ -118,10 +125,8 @@ The sub-grade is better because Lending Club also uses newer credit bureau field
 (see Next Steps).
 
 **Profit.** On 2014 loans a fully paid loan earned \$1,977 on average and a default lost \$4,339, so
-the break-even PD is 0.31. Even the riskiest decile defaults below that, so with zero funding cost
-approving everyone is the best policy (\$230.3M on 2015). The cutoff only starts to matter once capital
-has a cost: at 5% yearly funding, the 2014 cutoff approves 76% of 2015 loans and cuts the loss from
-\$80.2M to \$47.5M.
+the break-even PD is 0.31. Even the riskiest decile defaults below that (28.1%), so without a funding
+cost every risk group pays off. The figure shows what the cutoff does once capital has a cost.
 
 ![Approval rate and profit gain over approving everyone, by funding cost](reports/figures/07_sensitivity.png)
 
@@ -132,7 +137,7 @@ approving everyone. Every scenario except the base case includes a 1% servicing 
 
 1. **Set the approval cutoff by funding cost:** approve everyone who passes Lending Club's screening when capital is cheap, and decline the riskiest applicants at 3% to 5% a year.
 2. **Retrain and re-pick the cutoff every year** on the latest finished loans, because default rates change with the economy.
-3. **Add the credit bureau fields in the next version**, trained on loans from 2012 on; in step 05 they raised validation AUC by about 0.02.
+3. **Add the credit bureau fields in the next version**, trained on loans from 2012 on; in a side experiment they raised validation AUC by about 0.02.
 
 ## Limitations
 
